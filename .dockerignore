@@ -4,3 +4,5 @@ photos/
 .git/
 *.md
 ios/
+android/
+docs/

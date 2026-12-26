@@ -9,11 +9,11 @@ ADD --chmod=644 --checksum=sha256:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4
 ADD --chmod=644 --checksum=sha256:0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79 https://huggingface.co/opencv/face_recognition_sface/resolve/3d7082438a6e4551e840c9b2bb60b71e8da4b524/face_recognition_sface_2021dec.onnx /face-reader.onnx
 ADD --chmod=644 --checksum=sha256:a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx/resolve/e6f4fa85f00e168c862bc462aebca69eef9b3d3d/inference.onnx /text-finder.onnx
 ADD --chmod=644 --checksum=sha256:7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498 https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx/resolve/89d3a50e2c27e2e7cceeab0e944c25c807d5db4f/inference.onnx /text-reader.onnx
-COPY models/letters.txt /letters.txt
+COPY server/models/letters.txt /letters.txt
 
 FROM alpine:3.23 AS model-helper
 RUN apk add --no-cache gcc musl-dev onnxruntime-dev
-COPY models/run.c .
+COPY server/models/run.c .
 RUN gcc -O2 -Wall -Werror -o /phototin-model run.c -lonnxruntime
 
 FROM alpine:3.23 AS runtime
@@ -23,9 +23,9 @@ COPY --from=model-helper /phototin-model /usr/local/bin/
 
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS source
 WORKDIR /src
-COPY go.mod go.sum ./
+COPY server/go.mod server/go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
-COPY . .
+COPY server .
 ENV CGO_ENABLED=0
 
 FROM source AS build
