@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shared photos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#292929">
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="/themes.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/share.js"></script>
+</head>
+<body class="visitor">
+  <header>
+    <h1 id="title"></h1>
+    <p id="expires"></p>
+  </header>
+  <main id="page"></main>
+  <dialog id="viewer">
+    <div id="stage"></div>
+    <div class="bar top">
+      <button id="close">Close</button>
+      <a id="download">Download</a>
+    </div>
+    <div class="bar bottom">
+      <button id="previous-shared">Previous</button>
+      <button id="next-shared">Next</button>
+    </div>
+  </dialog>
+</body>
+</html>

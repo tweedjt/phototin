@@ -1,0 +1,6 @@
+data/
+photos/
+.env
+.git/
+*.md
+ios/

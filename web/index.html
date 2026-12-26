@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PhotoTin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PhotoTin">
+  <meta name="theme-color" content="#292929">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5S4 14.8 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3c0 5.5-8 10.2-8 10.2z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11.5v4.5M12 8h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M5 9h9a5 5 0 0 1 0 10H9M8.5 5.5L5 9l3.5 3.5"/></symbol>
+    <symbol id="i-album" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M6.5 5h11M12 11.5v5M9.5 14h5"/></symbol>
+    <symbol id="i-photos" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-albums" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M6.5 5h11"/></symbol>
+    <symbol id="i-backup" viewBox="0 0 24 24"><path d="M12 20V9M7.5 13L12 8.5 16.5 13M5 4.5h14"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="M15.5 11l5-3v8l-5-3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 20.5s-6.5-6-6.5-10.7a6.5 6.5 0 0 1 13 0c0 4.7-6.5 10.7-6.5 10.7z"/><circle cx="12" cy="9.8" r="2.2"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="8.8" stroke-dasharray="1 2.450"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M10 14l4-4M8.5 11l-2.7 2.7a3.6 3.6 0 0 0 5 5L13.5 16M15.5 13l2.7-2.7a3.6 3.6 0 0 0-5-5L10.5 8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1-4L16.5 4.5l3 3L9 18zM14 7l3 3"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.6-4 3.6-6 7.5-6s6.9 2 7.5 6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M4 8.5V6a2 2 0 0 1 2-2h4l2 2.5h6a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2M3 12.5h10M10 9.5l3 3-3 3"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 14h16M16.5 16.5h.01M13 16.5h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.7-5"/></symbol>
+    <symbol id="i-recap" viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="11" height="17" rx="2"/><path d="M3.5 7v10M20.5 7v10M12 9l.9 2 2.1.2-1.6 1.4.5 2.1L12 13.6l-1.9 1.1.5-2.1L9 11.2l2.1-.2z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7l4-3.5 4 3.5M8 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 19c.5-3.5 3-5 6.5-5s6 1.5 6.5 5M15.5 5.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .7 3.2 2.2 3.5 4.5"/></symbol>
+    <symbol id="i-similar" viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="1.5"/><path d="M18 9h.5A1.5 1.5 0 0 1 20 10.5v8a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 9 18.5V18"/></symbol>
+  </svg>
+
+  <header>
+    <a id="back" href="#albums" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+    <h1 id="title"></h1>
+    <input id="search" type="search" aria-label="Search" placeholder="Dog, beach, June 2024…" autocomplete="off" enterkeyhint="search">
+    <label id="jump-label" class="tool" title="Jump to month"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><select id="jump" aria-label="Jump to month"></select></label>
+    <button id="select" class="tool" aria-label="Select" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-select"/></svg></button>
+    <button id="album-menu" class="tool" aria-label="Album options" popovertarget="album-options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+    <button id="person-menu" class="tool" aria-label="Person options" popovertarget="person-options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+    <button id="new-album" class="tool" aria-label="New album"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <label id="add" class="tool" title="Add photos and videos"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><input id="files" type="file" multiple aria-label="Add photos and videos" accept="image/heic,image/heif,image/*,video/*"></label>
+    <button id="empty-trash" class="danger">Empty</button>
+    <a id="me" href="#settings"><span id="my-initial" aria-hidden="true"></span><span id="my-name"></span></a>
+  </header>
+
+  <div id="person-options" popover>
+    <button id="name-person">Change name</button>
+    <button id="hide-person">Hide person</button>
+  </div>
+  <div id="album-options" popover>
+    <button id="album-people">Share with people</button>
+    <button id="share-album">Share by link</button>
+    <button id="download-album">Download album</button>
+    <button id="rename-album">Rename album</button>
+    <button id="delete-album" class="danger">Delete album</button>
+    <button id="leave-album" class="danger">Leave album</button>
+  </div>
+
+  <main id="page"></main>
+
+  <nav aria-label="Main">
+    <a href="#photos"><svg class="icon" aria-hidden="true"><use href="#i-photos"/></svg>Photos</a>
+    <a href="#albums"><svg class="icon" aria-hidden="true"><use href="#i-albums"/></svg>Albums</a>
+    <a href="#search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Search</a>
+    <a href="#map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Map</a>
+    <a href="#backup" id="backup-tab"><svg class="icon" aria-hidden="true"><use href="#i-backup"/></svg>Backup</a>
+  </nav>
+
+  <footer id="selection" hidden>
+    <span id="selected-count"></span>
+    <button data-action="favorite" class="tool" aria-label="Favorite"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+    <button data-action="album" class="tool" aria-label="Add to album"><svg class="icon" aria-hidden="true"><use href="#i-album"/></svg></button>
+    <button data-action="share" class="tool" aria-label="Share"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+    <button data-action="edit" class="tool" aria-label="Edit date and place"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>
+    <button data-action="download" class="tool" aria-label="Download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>
+    <button data-action="remove">Remove</button>
+    <button data-action="not-person">Not this person</button>
+    <button data-action="trash" class="tool" aria-label="Move to trash"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    <button data-action="restore">Restore</button>
+  </footer>
+
+  <section id="progress" aria-live="polite" hidden>
+    <p id="progress-text"></p>
+    <progress id="progress-bar" max="1"></progress>
+    <ul id="failures"></ul>
+    <button id="progress-close" hidden>Done</button>
+  </section>
+
+  <dialog id="viewer" autofocus>
+    <div id="stage"></div>
+    <div class="bar top">
+      <button id="close" class="tool" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div><p id="caption"></p><p id="place"></p></div>
+      <button id="info" class="tool" aria-label="Details" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
+    </div>
+    <button id="previous" class="tool" aria-label="Newer"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button id="next" class="tool" aria-label="Older"><svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg></button>
+    <button id="live" aria-label="Play Live Photo"><svg class="icon" aria-hidden="true"><use href="#i-live"/></svg>Live</button>
+    <div class="bar bottom">
+      <a id="download" class="tool" aria-label="Download original"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+      <button id="favorite" class="tool" aria-label="Favorite"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+      <button id="add-to-album" class="tool" aria-label="Add to album"><svg class="icon" aria-hidden="true"><use href="#i-album"/></svg></button>
+      <button id="share" class="tool" aria-label="Share"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+      <button id="trash" class="tool" aria-label="Move to trash"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button id="restore" class="tool" aria-label="Restore"><svg class="icon" aria-hidden="true"><use href="#i-restore"/></svg></button>
+    </div>
+    <div id="details" hidden>
+      <i class="grab" aria-hidden="true"></i>
+      <h2 id="when"></h2>
+      <p id="where"></p>
+      <div id="who" hidden></div>
+      <dl id="facts"></dl>
+      <button id="edit">Edit date and place</button>
+    </div>
+  </dialog>
+
+  <dialog id="sender" class="sheet">
+    <form method="dialog">
+      <h2 id="send-title"></h2>
+      <button class="solid" value="send">Send photos</button>
+      <button id="send-link" value="link">Create link</button>
+      <button value="cancel">Cancel</button>
+    </form>
+  </dialog>
+
+  <div id="hold" popover="manual"></div>
+
+  <dialog id="picker" class="sheet">
+    <h2>Add to album</h2>
+    <div id="picker-list"></div>
+    <button id="picker-new">New album…</button>
+    <button id="picker-cancel">Cancel</button>
+  </dialog>
+
+  <dialog id="namer" class="sheet">
+    <form method="dialog">
+      <label><span id="namer-label"></span> <input id="album-name" required maxlength="100" autocomplete="off"></label>
+      <button class="solid" value="save">Save</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="editor" class="sheet">
+    <form method="dialog">
+      <h2>Edit date and place</h2>
+      <p id="edit-summary" class="hint"></p>
+      <label>Taken <input id="edit-date" type="datetime-local" step="1" min="1800-01-01T00:00" max="2200-12-31T23:59" required></label>
+      <label id="edit-spacing-label" class="check"><input id="edit-spacing" type="checkbox"> Keep the time between them</label>
+      <label>Place <input id="edit-place" type="search" placeholder="Town, or latitude, longitude" autocomplete="off"></label>
+      <div id="edit-places"></div>
+      <button id="edit-clear" type="button">Remove location</button>
+      <button class="solid" value="save">Save</button>
+      <button id="edit-revert" value="revert" formnovalidate>Undo all edits</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="sharer" class="sheet">
+    <form method="dialog">
+      <h2>Share a link</h2>
+      <p id="share-summary"></p>
+      <label>Title <input id="share-name" maxlength="100" placeholder="Optional" autocomplete="off"></label>
+      <label>Link works for
+        <select id="share-days"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="365">1 year</option></select>
+      </label>
+      <p class="hint">Anyone with the link can view and save these. Location and camera details are removed.</p>
+      <button class="solid" value="create">Create link</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="link" class="sheet">
+    <form method="dialog">
+      <h2>Link ready</h2>
+      <input id="link-url" readonly aria-label="Link">
+      <button id="copy-link" type="button" class="solid">Copy link</button>
+      <button>Done</button>
+    </form>
+  </dialog>
+
+  <form id="download-form" method="post" action="/api/download" hidden><input name="ids"></form>
+
+  <dialog id="members" class="sheet">
+    <form method="dialog">
+      <h2>Share with people</h2>
+      <p class="hint">They can see and download everything in this album, including where photos were taken, and add their own.</p>
+      <div id="member-list"></div>
+      <button class="solid" value="save">Save</button>
+      <button value="cancel">Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="password" class="sheet">
+    <form method="dialog">
+      <h2 id="password-title"></h2>
+      <label id="password-name-label">Name <input id="password-name" maxlength="40" autocomplete="off" required></label>
+      <label id="password-current-label">Current password <input id="password-current" type="password" autocomplete="current-password" required></label>
+      <label id="password-new-label">New password <input id="password-new" type="password" minlength="12" autocomplete="new-password" required></label>
+      <p id="password-rule" class="hint">At least 12 characters.</p>
+      <label id="password-limit-label">Storage limit in GB <input id="password-limit" type="number" inputmode="decimal" min="0.1" max="1000000" step="any" required></label>
+      <label id="password-unlimited-label" class="check"><input id="password-unlimited" type="checkbox"> No limit</label>
+      <button class="solid" value="save">Save</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="key" class="sheet">
+    <form method="dialog">
+      <h2>Connect a Shortcut</h2>
+      <p class="hint">Copy this key into your Shortcut now. It is not shown again.</p>
+      <input id="key-value" readonly aria-label="Key">
+      <button class="solid">Done</button>
+    </form>
+  </dialog>
+
+  <dialog id="codes" class="sheet">
+    <form method="dialog">
+      <h2>Turn on verification codes</h2>
+      <a id="codes-link" class="solid">Open in Passwords</a>
+      <p class="hint">Or scan this with your passwords app.</p>
+      <img id="codes-qr" alt="QR code for your passwords app">
+      <p class="hint">Or type in this key: <code id="codes-secret"></code></p>
+      <label>Code it shows <input id="codes-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+      <button class="solid" value="save">Turn on</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="recovery" class="sheet">
+    <form method="dialog">
+      <h2>Save your recovery codes</h2>
+      <p class="hint">Use one of these if you can’t get to your passwords app. Each works once, and they are not shown again.</p>
+      <pre id="recovery-codes"></pre>
+      <button id="recovery-copy" type="button">Copy</button>
+      <button class="solid">I saved them</button>
+    </form>
+  </dialog>
+
+  <dialog id="login">
+    <div class="prints" aria-hidden="true">
+      <img src="prints/mountains.svg" alt="">
+      <img src="prints/cat.svg" alt="">
+      <img src="prints/city.svg" alt="">
+      <img src="prints/balloon.svg" alt="">
+      <img src="prints/sea.svg" alt="">
+    </div>
+    <form>
+      <span class="front"></span>
+      <h2 id="login-title">PhotoTin</h2>
+      <p id="login-hint"></p>
+      <a id="login-open-app" class="solid" hidden>Open in the PhotoTin app</a>
+      <div id="login-first">
+        <label>Name <input name="name" maxlength="40" autocomplete="username webauthn" autocapitalize="words" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      </div>
+      <label id="login-code" hidden><span id="login-code-name">Code</span> <input name="code" inputmode="text" autocomplete="one-time-code" maxlength="12"></label>
+      <p id="login-error" role="alert"></p>
+      <button id="login-submit">Sign in</button>
+      <button id="login-passkey" type="button" hidden>Use a passkey</button>
+    </form>
+  </dialog>
+
+  <div id="notice" role="alert" popover="manual"></div>
+</body>
+</html>

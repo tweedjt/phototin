@@ -1,0 +1,52 @@
+# A tag such as v0.8.0 becomes an image and a release, once the tests pass.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target test .
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          echo "full=$version" >> "$GITHUB_OUTPUT"
+          echo "minor=${version%.*}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: VERSION=${{ steps.version.outputs.full }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=A self-hosted home for the photos and videos on your phone
+            org.opencontainers.image.version=${{ steps.version.outputs.full }}
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ steps.version.outputs.full }}
+            ghcr.io/${{ github.repository }}:${{ steps.version.outputs.minor }}
+            ghcr.io/${{ github.repository }}:latest
+      - run: gh release create "$GITHUB_REF_NAME" --title "PhotoTin ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

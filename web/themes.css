@@ -1,0 +1,218 @@
+/* To add a theme, copy a block here and name it in theme.js and people.js.
+   Photos in full screen and the sign-in page always start from the dark one. */
+
+:root, [data-theme=dark], #viewer, #login {
+  color-scheme: dark;
+  --font: system-ui, sans-serif;
+  --page: #1f1f1f;
+  --chrome: #292929;
+  --raised: #333;
+  --card: #2b2b2b;
+  --shadow: rgb(0 0 0 / .35);
+  --line: #404040;
+  --text: #f5f5f5;
+  --quiet: #b3b3b3;
+  --danger: #ff7a73;
+  --pill: rgb(31 31 31 / .82);
+  --badge: #3465b0;
+  --on-badge: #fff;
+  --outline: #f5f5f5;
+  --land: #363636;
+  --region: #484848;
+  --border: #6e6e6e;
+  --photos: #338ced;
+  --videos: #d28e05;
+  --trash: #00a888;
+  --cloud: #9085e9;
+  --other: #858585;
+  --free: #404040;
+}
+
+[data-theme=light] {
+  color-scheme: light;
+  --page: #e3e5e8;
+  --chrome: #eef0f2;
+  --raised: #f8f8f9;
+  --card: #f8f8f9;
+  --shadow: rgb(30 35 45 / .12);
+  --line: #d6d9dd;
+  --text: #26272b;
+  --quiet: #565a62;
+  --danger: #b3261e;
+  --pill: rgb(248 248 249 / .9);
+  --badge: #3465b0;
+  --on-badge: #fff;
+  --outline: #26272b;
+  --land: #f3f4f5;
+  --region: #d6d9dd;
+  --border: #a3a8b0;
+  --photos: #257de0;
+  --videos: #b97f00;
+  --trash: #00a07f;
+  --cloud: #6a5ad0;
+  --other: #8b9098;
+  --free: #d6d9dd;
+}
+
+[data-theme=glass] {
+  --page: #0d1526;
+  --chrome: rgb(18 28 50 / .5);
+  --raised: rgb(44 58 88 / .72);
+  --card: rgb(255 255 255 / .08);
+  --shadow: rgb(0 0 0 / .25);
+  --line: rgb(255 255 255 / .13);
+  --quiet: #b7c1d6;
+  --danger: #ff8d84;
+  --pill: rgb(24 34 56 / .5);
+  --badge: #3f74c9;
+  --land: #22304d;
+  --region: #32436a;
+  --border: #5a71a3;
+  --free: rgb(255 255 255 / .14);
+}
+
+[data-theme=terminal] {
+  --font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --page: #050a06;
+  --chrome: #050a06;
+  --raised: #0b160d;
+  --line: #1d4427;
+  --text: #6dff96;
+  --quiet: #3fae62;
+  --danger: #ff7a5c;
+  --pill: #050a06;
+  --badge: #6dff96;
+  --on-badge: #050a06;
+  --outline: #6dff96;
+  --land: #0f2415;
+  --region: #1d4427;
+  --border: #3fae62;
+  --other: #4d6b55;
+  --free: #12281a;
+}
+
+html[data-theme=light] .markers button { border-color: var(--raised) }
+
+/* Glass blurs whatever is behind it, and catches light along its edges. */
+:root[data-theme=glass] {
+  --glass: blur(22px) saturate(1.6);
+  --edge: inset 0 1px 0 rgb(255 255 255 / .28), inset 0 0 0 1px rgb(255 255 255 / .1);
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60% 45% at 12% 8%, #2b5cb0 0, transparent 100%),
+      radial-gradient(55% 40% at 95% 38%, #6b4a86 0, transparent 100%),
+      radial-gradient(70% 45% at 30% 100%, #1f6f86 0, transparent 100%),
+      var(--page);
+  }
+  /* Fixed, because a blurred sticky bar stops taking taps in the app after scrolling. */
+  header { position: fixed; inset: 0 0 auto; background: var(--chrome); backdrop-filter: var(--glass) }
+  main { padding-top: calc(var(--bar) + var(--top)) }
+  .month h2 { border-radius: 13px; backdrop-filter: var(--glass); box-shadow: var(--edge) }
+  .storage, .backup dl, .backup .problems, .settings ul, .settings .collections, .settings .wide, .panel, .suggestions a, .albums a, .collections {
+    border-radius: 18px;
+    backdrop-filter: var(--glass);
+    box-shadow: var(--edge), 0 6px 20px var(--shadow);
+  }
+  .sheet, [popover], #selection, #progress { backdrop-filter: var(--glass); box-shadow: var(--edge), 0 14px 44px rgb(0 0 0 / .4) }
+  #sending { bottom: calc(86px + var(--bottom)); border-radius: 20px; background: rgb(32 72 140 / .78); backdrop-filter: var(--glass) }
+  .phone { border-radius: 22px; background: rgb(52 108 200 / .42); backdrop-filter: var(--glass); box-shadow: var(--edge), 0 8px 26px var(--shadow) }
+  .sheet, #album-options, #person-options { border-radius: 24px }
+  .sheet input, .sheet select, #search { background: rgb(0 0 0 / .25) }
+  #selection, #progress { background: var(--raised) }
+  #notice { border-radius: 22px }
+  .solid { border-radius: 22px; padding-inline: 20px; background: rgb(255 255 255 / .9); color: #14213a }
+  .map canvas { opacity: .94 }
+
+  nav { background: none; border: 0; box-shadow: none }
+  nav a { border-radius: 24px }
+  @media (max-width: 639px) {
+    nav {
+      inset: auto 12px calc(8px + var(--bottom));
+      height: 62px;
+      padding: 5px;
+      border-radius: 31px;
+      background: rgb(26 37 63 / .74);
+      backdrop-filter: var(--glass);
+      box-shadow: var(--edge), 0 10px 30px rgb(0 0 0 / .4);
+    }
+    nav [aria-current] { background: rgb(255 255 255 / .16); box-shadow: var(--edge) }
+    main { padding-bottom: calc(88px + var(--bottom)) }
+    [data-page=map] main { padding-bottom: 0 }
+    .map { height: calc(100dvh - var(--bar) - var(--top)) }
+    .credit { bottom: calc(80px + var(--bottom)) }
+    #notice { bottom: calc(86px + var(--bottom)) }
+    .native-bar nav { display: none }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    --chrome: #17223a;
+    --raised: #2a3854;
+    --card: #1c2840;
+    --pill: #17223a;
+  }
+}
+
+/* An installed app draws under the iPhone's status bar, whose text is always white. */
+:root[data-theme=light] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: var(--top);
+  background: #1f1f1f;
+}
+
+/* Raised cards keep things apart. Terminal has lines instead. */
+:root:not([data-theme=terminal]) {
+  header { box-shadow: 0 1px 3px var(--shadow) }
+  nav { border-color: transparent }
+  @media (max-width: 639px) { nav { box-shadow: 0 -1px 3px var(--shadow) } }
+  #search { background: var(--page) }
+
+  .storage, .backup dl, .backup .problems, .settings ul, .settings .collections, .settings .wide, .panel, .suggestions a, .albums a, .collections {
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+  .storage, .problems { padding: 14px }
+  .backup dl, .settings ul:not(:empty), .settings .collections, .suggestions a { padding: 0 14px }
+  .backup dl { margin: 14px 0 20px }
+  .backup dt:first-of-type, .backup dd:first-of-type, li:first-child, .collections a:first-child, .suggestions a { border-top: 0 }
+  .settings .collections a { min-height: 60px }
+  .settings .wide { margin-top: 10px; padding: 0 14px; border-top: 0 }
+  .suggestions a { margin-bottom: 8px }
+  .albums a { padding: 8px 8px 10px }
+  .albums + .collections { margin: 10px; padding: 0 14px }
+  .sheet, [popover] { box-shadow: 0 10px 40px rgb(0 0 0 / .3) }
+  #notice { box-shadow: 0 4px 16px rgb(0 0 0 / .25) }
+  .markers button { box-shadow: 0 2px 6px rgb(0 0 0 / .35) }
+}
+
+:root[data-theme=terminal] {
+  body { font-size: 14px }
+  *, *::before, *::after { border-radius: 0 !important }
+  .solid { border: 1px solid var(--text); background: none; color: var(--text) }
+  .solid:hover, nav [aria-current] { background: var(--text); color: var(--page) }
+  .month h2 { border: 1px solid var(--line); line-height: 24px }
+  .sheet, [popover] { border: 1px solid var(--quiet) }
+  #title { font-size: 15px }
+  #title::before { content: '$ ' }
+  #title::after { content: '█'; margin-left: 4px; animation: blink 1.1s steps(1) infinite }
+  .settings h2::before, .suggestions h2::before { content: '# ' }
+
+  #login { --text: #6dff96; background: #050a06 }
+  .front::before { background: #050a06 }
+  .front::after, .prints::before { border: 1px solid #3fae62; border-radius: 50% !important; background: none }
+  #login-title { border: 0; outline: 0; background: none; color: #6dff96; font: 700 24px var(--font) }
+  #login-title::before { content: '$ ./' }
+  #login input { border: 1px solid #3fae62; background: #0b160d; color: #6dff96 }
+  #login-submit { background: #6dff96; color: #050a06 }
+  #login-hint { color: #3fae62 }
+}
+
+@keyframes blink { 50% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { #title::after { animation: none !important } }

@@ -1,0 +1,7 @@
+# To run your own changes instead of a release:
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build
+# Or put COMPOSE_FILE=compose.yaml:compose.build.yaml in .env, and use docker compose as usual.
+services:
+  phototin:
+    image: phototin
+    build: .

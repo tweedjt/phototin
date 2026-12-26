@@ -1,0 +1,17 @@
+services:
+  phototin:
+    image: ghcr.io/tweedjt/phototin:${PHOTOTIN_VERSION:-latest}
+    restart: unless-stopped
+    user: "${PHOTOTIN_UID:-1000}:${PHOTOTIN_GID:-1000}"
+    ports:
+      - "${PHOTOTIN_PORT:-8080}:8080"
+    environment:
+      TZ: ${TZ:-UTC}
+      PHOTOTIN_URL: ${PHOTOTIN_URL:-}
+      PHOTOTIN_USER: ${PHOTOTIN_USER:-}
+      PHOTOTIN_PASSWORD: ${PHOTOTIN_PASSWORD:-}
+      PHOTOTIN_RECOGNITION: ${PHOTOTIN_RECOGNITION:-on}
+    volumes:
+      - ${PHOTOTIN_PHOTOS:-./photos}:/photos
+      - ${PHOTOTIN_DATA:-./data}:/data
+      - ${PHOTOTIN_COPY:-/dev/null}:/copy # /dev/null means no second copy

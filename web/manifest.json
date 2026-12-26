@@ -1,0 +1,9 @@
+{
+  "name": "PhotoTin",
+  "short_name": "PhotoTin",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#292929",
+  "theme_color": "#292929",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
