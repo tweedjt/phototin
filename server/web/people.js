@@ -14,7 +14,7 @@ export function showSettings() {
     el('div', { className: 'collections' },
       isInApp ? '' : link('#add-phone', 'phone', 'Add a phone', 'Scan a code to connect it'),
       hasAccounts() ? appLink('account', 'people', 'PhotoTin account', 'Finds your server and plan on your next phone') : '',
-      isOnPhone() ? link('#cloud', 'lock', 'Recovery file', 'Opens your photos on a new phone') : link('#account', 'lock', 'Password and security', 'Password, Face ID and signed-in devices'),
+      isOnPhone() ? link('#cloud', 'lock', 'Extra copy of your key', 'In case you can’t get to your passwords') : link('#account', 'lock', 'Password and security', 'Password, Face ID and signed-in devices'),
       isAdmin && !isOnPhone() ? link('#people', 'people', 'Family and friends', 'Invite people and set limits') : '',
       isAdmin && !currentPlan() ? link('#away', 'map', 'Away from home', 'Let phones connect from anywhere') : '',
       link('#import', 'import', 'Import photos', isInApp && !isAndroid ? 'From Google Photos or a zip' : 'From Google Photos, iCloud or a zip'),

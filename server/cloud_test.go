@@ -123,6 +123,23 @@ func TestCloudCopyAndRestore(t *testing.T) {
 		}
 	}
 
+	list := func() string {
+		cloud.Lock()
+		defer cloud.Unlock()
+		return string(cloud.files[cloudBackup+time.Now().UTC().Format(time.DateOnly)])
+	}
+	before := list()
+	copyAll()
+	if list() != before {
+		t.Error("the list was sent again without news")
+	}
+	library.db.Exec(`UPDATE cloud_copies SET checked_at = datetime('now', '-3 minutes')`)
+	library.set("cloud_database_at", time.Now().UTC().Add(-4*time.Minute).Format(time.DateTime))
+	copyAll()
+	if list() == before {
+		t.Error("a restore would not know about the newest photos")
+	}
+
 	os.Remove(library.OriginalPath(found))
 	if !library.repairFromCloud(found) {
 		t.Error("a missing photo was not repaired from the cloud")
@@ -162,6 +179,10 @@ func TestCloudCopyAndRestore(t *testing.T) {
 		t.Errorf("the restored PhotoTin is not connected: %v", err)
 	}
 
+	newer, _ := newServer(t)
+	if err := newer.ConnectCloud(link); !errors.Is(err, errOtherServer) {
+		t.Errorf("a new server took over the cloud of the old one: %v", err)
+	}
 	other, _ := newServer(t)
 	if err := restoreCommand(other.photos, other.data, strings.NewReader(recovery)); err == nil {
 		t.Error("restored over someone else's PhotoTin")

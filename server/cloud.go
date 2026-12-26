@@ -43,9 +43,11 @@ var (
 	errCloudRefused = errors.New("PhotoTin Cloud does not know this connection")
 	errCloudEnded   = errors.New("the plan has ended")
 	errCloudFull    = errors.New("PhotoTin Cloud is full")
+	errOtherServer  = errors.New("PhotoTin Cloud still has the photos of an earlier server")
 	errOtherPhone   = errors.New("PhotoTin Cloud is used by another phone now")
 	errWrongKey     = errors.New("this key does not open the photos in the cloud")
 	errCloudOffline = errors.New("PhotoTin Cloud can't be reached")
+	errNoList       = errors.New("there is no copy of the albums and accounts in the cloud yet")
 	errBadCloudLink = errors.New("that is not a connection to PhotoTin Cloud")
 	cloudClient     = &http.Client{
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -96,7 +98,7 @@ type CloudStatus struct {
 	Total  int    `json:"total"`
 	Copied int    `json:"copied"`
 
-	NeedsRecoveryFile bool `json:"needsRecoveryFile"` // nobody saved it yet
+	NeedsRecoveryFile bool `json:"needsRecoveryFile"` // the key is only on this server
 }
 
 // newCloud takes a link such as https://cloud.example.com/#SECRET. Without https the
@@ -331,6 +333,9 @@ func (l *Library) ConnectCloud(link string) error {
 	if _, err := cloud.plan(); err != nil {
 		return err
 	}
+	if err := cloud.belongsToUs(); err != nil {
+		return err
+	}
 	if err := l.set("cloud_key", key); err != nil {
 		return err
 	}
@@ -344,6 +349,20 @@ func (l *Library) ConnectCloud(link string) error {
 		}
 	}
 	return l.set("cloud_link", cloud.link())
+}
+
+// belongsToUs makes sure that a new server doesn't slowly replace what an earlier one kept there.
+func (c *Cloud) belongsToUs() error {
+	names, err := c.names()
+	if err != nil || len(names) == 0 {
+		return err
+	}
+	if _, err := c.newestList(io.Discard); errors.Is(err, errWrongKey) {
+		return errOtherServer
+	} else if !errors.Is(err, errNoList) {
+		return err
+	}
+	return nil
 }
 
 // DisconnectCloud leaves the files where they are.
@@ -522,7 +541,7 @@ func (l *Library) sendPhoto(cloud *Cloud, asset Asset) error {
 	return err
 }
 
-// sendDatabase sends the albums and accounts every day, and within an hour of new photos. From a phone it is sooner.
+// sendDatabase sends the albums and accounts every day, once a batch of new photos is done, and every hour during a long one.
 func (l *Library) sendDatabase(cloud *Cloud, isUrgent bool) error {
 	l.sendingList.Lock()
 	defer l.sendingList.Unlock()
@@ -543,12 +562,12 @@ func (l *Library) sendDatabase(cloud *Cloud, isUrgent bool) error {
 		return err
 	}
 	var hasNews bool
-	newest := "'9999'"
-	if l.isPhone { // there is no other copy of it, so it also goes as soon as a batch of photos is done
-		newest = "(SELECT max(checked_at) FROM cloud_copies)"
+	quiet := "-2 minutes" // without the list, a restore doesn't know about the photos that just went up
+	if l.isPhone {        // it may be closed soon
+		quiet = "-10 seconds"
 	}
-	err = l.db.QueryRow(`SELECT (?2 OR ?1 < datetime('now', '-1 hour') OR `+newest+` < datetime('now', '-10 seconds'))
-		AND EXISTS (SELECT 1 FROM cloud_copies WHERE checked_at >= ?1)`, last, isUrgent).Scan(&hasNews)
+	err = l.db.QueryRow(`SELECT (?2 OR ?1 < datetime('now', '-1 hour') OR (SELECT max(checked_at) FROM cloud_copies) < datetime('now', ?3))
+		AND EXISTS (SELECT 1 FROM cloud_copies WHERE checked_at >= ?1)`, last, isUrgent, quiet).Scan(&hasNews)
 	if err != nil {
 		return err
 	}
@@ -768,7 +787,7 @@ func (c *Cloud) newestList(to io.Writer) (name string, err error) {
 		}
 	}
 	if name == "" {
-		return "", errors.New("there is no copy of the albums and accounts in the cloud yet")
+		return "", errNoList
 	}
 	_, err = c.download(name, to)
 	var wrongKey *age.NoIdentityMatchError
@@ -835,7 +854,12 @@ func (a API) startCloud(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, errBadCloudLink.Error(), http.StatusBadRequest)
 		return
 	}
-	if err := a.library.ConnectCloud(body.Link); err != nil {
+	err := a.library.ConnectCloud(body.Link)
+	if errors.Is(err, errOtherServer) {
+		http.Error(w, err.Error(), http.StatusConflict)
+		return
+	}
+	if err != nil {
 		log.Printf("connecting to the cloud: %v", err)
 		http.Error(w, "your server could not connect to PhotoTin Cloud", http.StatusBadGateway)
 		return
@@ -866,6 +890,24 @@ func (a API) recoveryFile(w http.ResponseWriter, _ *http.Request) {
 	if err := a.library.rememberRecoveryFile(); err != nil {
 		log.Printf("recovery file: %v", err)
 	}
+}
+
+// cloudKey is for the app of whoever runs this server. It keeps the key with their other passwords.
+func (a API) cloudKey(w http.ResponseWriter, _ *http.Request) {
+	cloud, err := a.library.cloud()
+	if err == nil && cloud == nil {
+		err = ErrNotFound
+	}
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	respond(w, http.StatusOK, map[string]string{"key": cloud.key.String()}, nil)
+}
+
+func (a API) cloudKeyIsKept(w http.ResponseWriter, _ *http.Request) {
+	finish(w, a.library.rememberRecoveryFile())
 }
 
 func (l *Library) rememberRecoveryFile() error {

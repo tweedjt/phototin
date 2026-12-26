@@ -167,16 +167,16 @@ against fire or theft, so consider keeping another copy somewhere else.
 
 PhotoTin Cloud isn't open yet. It keeps a copy of your photos away from home. Your server encrypts everything with [age](https://age-encryption.org) before sending it, with a key that is made on your server and never sent. The cloud can only see how many files there are, how big they are, and when they arrive.
 
-An app that sells plans offers it on the Backup tab, and connects your server by itself. With a connection from elsewhere, `docker compose exec phototin phototin cloud <connection>` starts it. The Backup tab then shows your server and the cloud, each with its own storage. The Backup tab asks you to save your **recovery file**, until you have. If your server is lost, that file is the only way back, and nobody can make you a new one.
+An app that sells plans offers it on the Backup tab, and connects your server by itself. With a connection from elsewhere, `docker compose exec phototin phototin cloud <connection>` starts it. The Backup tab then shows your server and the cloud, each with its own storage. The app keeps the key of your server with your own passwords, in iCloud Keychain or your password manager. Without the app, the Backup tab asks you to save it as a file. If your server is lost, that key is the only way back, and nobody can make you a new one.
 
-To get everything back, put the recovery file next to `compose.yaml` on a new server, before starting PhotoTin there:
+To get everything back, open the app and go to Settings → PhotoTin account → Save an extra copy of your key. Put that file next to `compose.yaml` on a new server, before starting PhotoTin there for the first time:
 
 ```
 docker compose run --rm -T phototin phototin restore < phototin-recovery.txt
 docker compose up -d
 ```
 
-If it stops halfway, run it again. Deleted photos stay in the cloud for 30 days. Albums and accounts are sent every day, and within about an hour of new photos.
+If it stops halfway, run it again. Deleted photos stay in the cloud for 30 days. Albums and accounts are sent every day, and a few minutes after new photos.
 
 ## Import existing photos
 

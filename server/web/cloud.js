@@ -16,20 +16,22 @@ function panel({ state }) {
   if (isOnPhone()) {
     return el('div', { className: 'settings' },
       el('p', { className: 'hint about' }, `Photos are encrypted on ${thisPhone} before they are sent. Only you can open them.`),
-      recovery(isAndroid ? 'If you lose this phone, only this file opens your photos. Nobody can replace it for you. Keep it somewhere else.' : 'Your key is in your iCloud Keychain, so a new iPhone opens your photos by itself. This file is for when you can’t use that. Nobody can replace it for you.'))
+      recovery(isAndroid
+        ? 'A new phone needs your key to open your photos. It’s in your password manager, or in the file you saved. You can keep an extra copy somewhere else.'
+        : 'Your key is in your iCloud Keychain, so a new iPhone opens your photos by itself. You can keep an extra copy somewhere else.'))
   }
   return el('div', { className: 'settings' },
     el('p', { className: 'hint about' }, 'Photos are encrypted on your server before they are sent. Only you can open them. Deleted photos stay in the cloud for 30 days.'),
-    recovery('If your server is ever lost, this file brings everything back. Nobody can replace it for you. Keep it somewhere safe, away from your server.'),
+    recovery('If your server is ever lost, this key brings everything back. The app keeps it with the passwords of whoever runs the server. You can keep an extra copy somewhere else.'),
     canBuyPlans() ? el('button', { className: 'wide', onclick: () => tellApp(state === 'refused' ? 'cloud-new' : 'cloud-plan') }, state === 'refused' ? 'Connect again' : 'Your plan') : '',
     el('button', { className: 'wide', onclick: stop }, 'Stop copying to the cloud'))
 }
 
 function recovery(text) {
   return el('div', { className: 'panel' },
-    el('h2', {}, 'Recovery file'),
+    el('h2', {}, 'Extra copy of your key'),
     el('p', {}, text),
-    el('div', { className: 'choices' }, el('a', { className: 'solid', href: '/api/cloud/recovery', download: 'phototin-recovery.txt' }, 'Save recovery file')))
+    el('div', { className: 'choices' }, el('a', { className: 'solid', href: '/api/cloud/recovery', download: 'phototin-recovery.txt' }, 'Save extra copy')))
 }
 
 // The app calls this with the connection that came with a plan.

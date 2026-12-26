@@ -1,6 +1,6 @@
 import { api } from './api.js'
 import { $, el, plural } from './dom.js'
-import { canBuyPlans, isInApp, phoneCard, tellApp, thisPhone } from './phone-app.js'
+import { canBuyPlans, canKeepKey, isAndroid, isInApp, phoneCard, tellApp, thisPhone } from './phone-app.js'
 import { currentPlan, isAdmin, isOnPhone } from './session.js'
 import { cloudBar, longDate, storageBar } from './storage.js'
 
@@ -38,13 +38,18 @@ function cloudOffer() {
 }
 
 function recoveryReminder() {
-  const save = el('a', { className: 'solid', href: '/api/cloud/recovery', download: 'phototin-recovery.txt' }, 'Save recovery file')
+  const place = isAndroid ? 'your password manager' : 'your passwords'
+  const save = canKeepKey()
+    ? el('button', { className: 'solid', onclick: () => tellApp('keep-key') }, `Save to ${place}`)
+    : el('a', { className: 'solid', href: '/api/cloud/recovery', download: 'phototin-recovery.txt' }, 'Save key')
   save.addEventListener('click', () => setTimeout(() => location.hash === '#backup' && showBackup(), 3000))
   return el('div', { className: 'panel reminder' },
-    el('h2', {}, 'Save your recovery file'),
-    el('p', {}, 'If your server is ever lost, only this file opens the copy in PhotoTin Cloud. Keep it somewhere else, like your passwords app.'),
+    el('h2', {}, 'Save your cloud key'),
+    el('p', {}, 'It’s only on your server now. If your server is ever lost, you need this key to open the copy in PhotoTin Cloud.'),
     el('div', { className: 'choices' }, save))
 }
+
+window.keyIsKept = () => location.hash === '#backup' && showBackup()
 
 // Someone with only a plan has everything in the cloud. Family members see just their own share.
 function storageName() {

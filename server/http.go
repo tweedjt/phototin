@@ -85,6 +85,8 @@ func NewHandler(library *Library, checker *Checker) http.Handler {
 	private.HandleFunc("POST /api/cloud", requireAdmin(api.startCloud))
 	private.HandleFunc("DELETE /api/cloud", requireAdmin(api.stopCloud))
 	private.HandleFunc("GET /api/cloud/recovery", requireAdmin(api.recoveryFile))
+	private.HandleFunc("GET /api/cloud/key", requireAdmin(api.cloudKey))
+	private.HandleFunc("POST /api/cloud/key", requireAdmin(api.cloudKeyIsKept))
 	private.HandleFunc("GET /api/archives", api.archiveProgress)
 	private.HandleFunc("POST /api/archives", api.uploadArchive)
 	private.HandleFunc("GET /api/status", api.status)

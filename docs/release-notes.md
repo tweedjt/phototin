@@ -1,7 +1,5 @@
-The first public version of PhotoTin.
+- The app now keeps the key to a copy in PhotoTin Cloud with your own passwords, so you don't have to look after a file.
+- A new server can no longer replace the cloud copy of an earlier one by accident.
+- After new photos, a restore knows about them within a few minutes instead of an hour.
 
-- The server, as an image for normal and ARM machines: `ghcr.io/tweedjt/phototin`. The README says how to start it.
-- The Android app is at [phototin.app](https://phototin.app).
-- The iPhone app is on its way.
-
-It is early. Keep another copy of your photos, and please open an issue when something doesn't work.
+To update, run `docker compose pull && docker compose up -d`. The Android app is at [phototin.app](https://phototin.app).

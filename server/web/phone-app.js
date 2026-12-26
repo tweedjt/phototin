@@ -38,6 +38,11 @@ export function cellularSetting() {
   ]
 }
 
+// Apps that can keep a key with someone's passwords say so. Everyone else saves a file.
+let keepsKeys = false
+window.keepKeys = () => { keepsKeys = true }
+export const canKeepKey = () => keepsKeys
+
 export const tellApp = message => app?.postMessage(message)
 
 // A small tap that can be felt: 'tick' while choosing, 'press' for something that happened.
