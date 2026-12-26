@@ -9,6 +9,6 @@ One Go program that serves the pages in `web/`. It keeps the photos as files, an
 | Photos and albums | `library.go`, `media.go`, `albums.go`, `edit.go`, `share.go`, `download.go`, `filter.go`, `memories.go`, `recap.go` |
 | Importing and exporting | `importer.go`, `takeout.go`, `archives.go`, `export.go` |
 | Places, search and faces | `places.go`, `look.go`, `read.go`, `faces.go`, `similar.go`, `models/` |
-| Keeping photos safe | `checker.go`, `copier.go`, `backups.go`, `cloud.go`, `status.go` |
+| Keeping photos safe | `checker.go`, `copier.go`, `backups.go`, `cloud.go`, `bringback.go`, `status.go` |
 
 Run the tests with `docker build --target test .` in the folder above.

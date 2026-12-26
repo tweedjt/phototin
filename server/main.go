@@ -23,6 +23,9 @@ func main() {
 		}
 		return
 	}
+	if err := useReturnedDatabase(data); err != nil {
+		log.Fatal(err)
+	}
 	library, err := OpenLibrary(photos, data)
 	if err != nil && len(os.Args) == 1 {
 		explainTrouble(address, photos, data, err)
@@ -52,6 +55,7 @@ func main() {
 	go library.BackUpDaily()
 	go library.CopyEverything()
 	go library.CopyToCloud()
+	go library.FinishReturning()
 	go library.FingerprintNewPhotos()
 	go library.LookAtNewPhotos()
 	go library.FindFacesInNewPhotos()

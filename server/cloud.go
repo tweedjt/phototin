@@ -812,6 +812,15 @@ func restoreDatabase(cloud *Cloud, data string) error {
 }
 
 func (l *Library) restorePhotos(cloud *Cloud) error {
+	users, err := l.Users()
+	if err != nil {
+		return err
+	}
+	for _, user := range users {
+		if err := os.MkdirAll(l.importsFolder(user), 0o755); err != nil {
+			return err
+		}
+	}
 	rows, err := l.db.Query(`SELECT path, hash FROM assets ORDER BY taken_at DESC`)
 	if err != nil {
 		return err
@@ -822,6 +831,7 @@ func (l *Library) restorePhotos(cloud *Cloud) error {
 	}
 	missing := 0
 	for number, asset := range assets {
+		l.returned.Store(&Returning{Done: number, Total: len(assets)})
 		if found, err := inspect(l.OriginalPath(asset)); err == nil && found.hash == asset.Hash {
 			continue
 		}

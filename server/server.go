@@ -7,7 +7,7 @@ import "net/http"
 // Docker builds with the tag "server". The apps have their own versions of these, because a phone doesn't have room
 // for every original. A server does, so here there is little to do.
 
-func (l *Library) original(a Asset) (string, error) { return l.OriginalPath(a), nil }
+func (l *Library) original(a Asset) (string, error) { return l.atHome(a) }
 
 func (l *Library) previewFromCloud(Asset, string, string) bool { return false }
 

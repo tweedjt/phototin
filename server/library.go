@@ -44,6 +44,7 @@ type Library struct {
 	cloudNews   atomic.Pointer[CloudStatus] // nil until the cloud was asked
 	cloudIsFull atomic.Bool
 	isClosed    atomic.Bool
+	returned    atomic.Pointer[Returning] // see bringback.go
 	wakeCloud   chan struct{}
 	sendingList sync.Mutex
 	wakeFaces   chan struct{}

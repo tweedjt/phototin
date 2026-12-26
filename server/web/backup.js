@@ -22,7 +22,8 @@ export async function showBackup() {
     status.problems.length ? problems(status) : '',
     isOnPhone() ? '' : details(status)))
   if (!isOnPhone()) document.querySelector('.backup details').open = isOpen
-  if (status.unchecked) setTimeout(() => location.hash === '#backup' && showBackup(), 3000)
+  if (status.returning) setTimeout(() => location.hash === '#backup' && showBackup(), 5000)
+  else if (status.unchecked) setTimeout(() => location.hash === '#backup' && showBackup(), 3000)
 }
 
 export async function refreshStatus() {
@@ -78,6 +79,10 @@ function isBackupLate({ lastBackup }) {
 function summary(status) {
   const { problems, free, limit, photos, videos, lastUpload } = status
   const makeRoom = limit ? 'Empty your trash, or ask for more space.' : 'Make some room on the server, or move to a bigger disk.'
+  if (status.returning) {
+    const { done, total } = status.returning
+    return ['Your photos are coming back', `${done.toLocaleString()} of ${total.toLocaleString()}, newest first. You can use PhotoTin meanwhile, and new photos are backed up too.`]
+  }
   if (problems.length) {
     return [`${plural(problems.length, 'file')} ${problems.length === 1 ? 'needs' : 'need'} fixing`, 'Add them again from your phone, and PhotoTin repairs them.']
   }

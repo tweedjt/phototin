@@ -128,6 +128,7 @@ func NewHandler(library *Library, checker *Checker) http.Handler {
 	public.HandleFunc("GET /api/session", api.session)
 	public.HandleFunc("GET /api/enter", api.enter)
 	public.HandleFunc("POST /api/setup", api.setUp)
+	public.HandleFunc("POST /api/bring-back", api.bringBack)
 	public.HandleFunc("POST /api/linked/challenge", api.challenge)
 	public.HandleFunc("POST /api/linked/sign-in", api.signInLinked)
 	public.HandleFunc("POST /api/login", api.logIn)

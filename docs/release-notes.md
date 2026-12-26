@@ -1,5 +1,4 @@
-- The app now keeps the key to a copy in PhotoTin Cloud with your own passwords, so you don't have to look after a file.
-- A new server can no longer replace the cloud copy of an earlier one by accident.
-- After new photos, a restore knows about them within a few minutes instead of an hour.
+- **Bring back my photos:** if your server is lost and you had a copy in PhotoTin Cloud, connect a new server in the app and tap one button. Albums and accounts are there right away, and the photos follow, newest first.
+- A restored server has its import folders again.
 
 To update, run `docker compose pull && docker compose up -d`. The Android app is at [phototin.app](https://phototin.app).

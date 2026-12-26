@@ -31,6 +31,7 @@ type Status struct {
 	Copy        string       `json:"copy"`        // the state of the second copy
 	WithoutCopy int          `json:"withoutCopy"` // how many still have only one
 	Cloud       *CloudStatus `json:"cloud"`       // nil without one, and for everyone but admins
+	Returning   *Returning   `json:"returning"`   // while photos come back to a new server
 }
 
 type Problem struct {
@@ -95,6 +96,7 @@ func (a Account) Status() (Status, error) {
 	if err != nil {
 		return status, err
 	}
+	status.Returning = a.returningStatus()
 	status.Copy, err = a.copyState()
 	if err != nil {
 		return status, err

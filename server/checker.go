@@ -50,6 +50,9 @@ func (c *Checker) Request() error {
 
 func (c *Checker) checkAll() error {
 	for {
+		if c.library.isReturning() { // what is missing now is still on its way
+			return nil
+		}
 		asset, err := c.library.NextUnchecked()
 		if errors.Is(err, ErrNotFound) {
 			return nil

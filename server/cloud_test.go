@@ -189,6 +189,83 @@ func TestCloudCopyAndRestore(t *testing.T) {
 	}
 }
 
+func TestBringingEverythingBack(t *testing.T) {
+	library, handler := newServer(t)
+	photo := makeMedia(t, "a.jpg", "-Model=A")
+	first := uploadAsset(t, handler, photo)
+	uploadAsset(t, handler, makeMedia(t, "b.jpg", "-Model=B"))
+	_, copyAll := connectCloud(t, library)
+	copyAll()
+	link, _ := library.setting("cloud_link")
+	key, _ := library.setting("cloud_key")
+
+	hasRestarted := make(chan bool, 1)
+	normal := startAgain
+	startAgain = func() { hasRestarted <- true }
+	defer func() { startAgain = normal }()
+	photos, data := t.TempDir(), t.TempDir()
+	newer, err := OpenLibrary(photos, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	setupCode, _ := newer.SetupCode()
+	ask := func(library *Library, code, key string, want int) string {
+		t.Helper()
+		body, _ := json.Marshal(map[string]string{"code": code, "link": link, "key": key})
+		recorder := httptest.NewRecorder()
+		NewHandler(library, NewChecker(library)).ServeHTTP(recorder, httptest.NewRequest("POST", "/api/bring-back", bytes.NewReader(body)))
+		if recorder.Code != want {
+			t.Fatalf("got %d %s, want %d", recorder.Code, recorder.Body, want)
+		}
+		var answer struct{ Code string }
+		json.Unmarshal(recorder.Body.Bytes(), &answer)
+		return answer.Code
+	}
+	ask(newer, "WRONG", key, http.StatusForbidden)
+	ask(newer, setupCode, newKey(), http.StatusUnprocessableEntity)
+	ask(library, setupCode, key, http.StatusConflict) // it has an owner
+	ticket := ask(newer, setupCode, key, http.StatusOK)
+	<-hasRestarted
+
+	newer.db.Close()
+	if err := useReturnedDatabase(data); err != nil {
+		t.Fatal(err)
+	}
+	if newer, err = OpenLibrary(photos, data); err != nil {
+		t.Fatal(err)
+	}
+	if used, err := newer.useTicket(ticket, phoneTicket); err != nil || used.From != "Alex" {
+		t.Errorf("the phone can't sign in: %+v %v", used, err)
+	}
+	if _, err := newer.LogIn("Alex", testPassword, ""); err != nil {
+		t.Errorf("the old password should work: %v", err)
+	}
+	asset, err := newer.find(first.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := NewChecker(newer).checkAll(); err != nil {
+		t.Fatal(err)
+	}
+	if problem, _ := newer.Problem(first.ID); problem != "" {
+		t.Errorf("a photo that is on its way counts as %s", problem)
+	}
+	if path, err := newer.original(asset); err != nil || !exists(path) {
+		t.Errorf("someone who looks at a photo should not have to wait for it: %v", err)
+	}
+	newer.FinishReturning()
+	status, err := alex(newer).Status()
+	if err != nil || status.Returning != nil || status.Photos != 2 || len(status.Problems) != 0 || status.Cloud.State == cloudOff {
+		t.Errorf("got %+v (%v)", status, err)
+	}
+	if !exists(newer.importsFolder(User{ID: 1, Name: "Alex", IsAdmin: true})) {
+		t.Error("there is no folder to import from")
+	}
+	if back, _ := os.ReadFile(newer.OriginalPath(asset)); !bytes.Equal(back, photo) {
+		t.Error("the photo is not the same")
+	}
+}
+
 func TestCloudKeepsDeletedPhotosForAWhile(t *testing.T) {
 	t.Parallel()
 	library, handler := newServer(t)

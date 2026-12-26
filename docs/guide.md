@@ -169,7 +169,9 @@ PhotoTin Cloud isn't open yet. It keeps a copy of your photos away from home. Yo
 
 An app that sells plans offers it on the Backup tab, and connects your server by itself. With a connection from elsewhere, `docker compose exec phototin phototin cloud <connection>` starts it. The Backup tab then shows your server and the cloud, each with its own storage. The app keeps the key of your server with your own passwords, in iCloud Keychain or your password manager. Without the app, the Backup tab asks you to save it as a file. If your server is lost, that key is the only way back, and nobody can make you a new one.
 
-To get everything back, open the app and go to Settings → PhotoTin account → Save an extra copy of your key. Put that file next to `compose.yaml` on a new server, before starting PhotoTin there for the first time:
+To get everything back, start PhotoTin on a new server and connect it in the app, with the PhotoTin account you had. The app sees that there is a copy, and offers to **bring back your photos**. Albums, people and sharing are there right away, and the photos follow, newest first.
+
+It also works without the app, with an extra copy of your key. Put that file next to `compose.yaml` on a new server, before starting PhotoTin there for the first time:
 
 ```
 docker compose run --rm -T phototin phototin restore < phototin-recovery.txt
