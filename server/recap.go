@@ -61,7 +61,7 @@ type Recap struct {
 }
 
 const (
-	ofYear = ` FROM items WHERE owner_id = ? AND trashed = 0 AND is_motion = 0 AND substr(taken_at, 1, 4) = ?`
+	ofYear = ` FROM items WHERE owner_id = ? AND trashed = 0 AND is_hidden = 0 AND is_motion = 0 AND substr(taken_at, 1, 4) = ?`
 
 	// Pictures from a camera, without much text: no screenshots, receipts or documents.
 	worthShowing = ` AND mime LIKE 'image/%' AND camera != ''
@@ -74,10 +74,10 @@ const (
 
 func (a Account) RecapYears() ([]RecapYear, error) {
 	rows, err := a.db.Query(`SELECT substr(taken_at, 1, 4) AS year, count(*) AS photos,
-			COALESCE((SELECT id FROM items cover WHERE cover.owner_id = items.owner_id AND cover.trashed = 0 AND cover.is_motion = 0
+			COALESCE((SELECT id FROM items cover WHERE cover.owner_id = items.owner_id AND cover.trashed = 0 AND cover.is_hidden = 0 AND cover.is_motion = 0
 			AND cover.mime LIKE 'image/%' AND cover.camera != '' AND substr(cover.taken_at, 1, 4) = substr(items.taken_at, 1, 4)
 			ORDER BY cover.favorite DESC, cover.taken_at DESC LIMIT 1), '')
-		FROM items WHERE owner_id = ? AND trashed = 0 AND is_motion = 0 GROUP BY year HAVING photos >= ? ORDER BY year DESC`, a.User.ID, recapMinimum)
+		FROM items WHERE owner_id = ? AND trashed = 0 AND is_hidden = 0 AND is_motion = 0 GROUP BY year HAVING photos >= ? ORDER BY year DESC`, a.User.ID, recapMinimum)
 	if err != nil {
 		return nil, err
 	}

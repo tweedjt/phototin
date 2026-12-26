@@ -54,6 +54,7 @@ type Library struct {
 	codeGuesses     *guesses
 	passwordGuesses *guesses
 	challenges      challenges
+	hidden          openHidden
 	ceremonies      ceremonies
 }
 

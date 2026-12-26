@@ -98,6 +98,10 @@ type CloudStatus struct {
 	Total  int    `json:"total"`
 	Copied int    `json:"copied"`
 
+	PhotoBytes int64 `json:"photoBytes"`
+	VideoBytes int64 `json:"videoBytes"`
+	TrashBytes int64 `json:"trashBytes"`
+
 	NeedsRecoveryFile bool `json:"needsRecoveryFile"` // the key is only on this server
 }
 
@@ -382,6 +386,14 @@ func (l *Library) CloudStatus() (CloudStatus, error) {
 	}
 	err = l.db.QueryRow(`SELECT count(DISTINCT hash), count(DISTINCT hash) FILTER (WHERE hash IN (SELECT hash FROM cloud_copies))
 		FROM assets`).Scan(&status.Total, &status.Copied)
+	if err != nil {
+		return status, err
+	}
+	err = l.db.QueryRow(`SELECT COALESCE(sum(size) FILTER (WHERE NOT trashed AND NOT is_video), 0),
+		COALESCE(sum(size) FILTER (WHERE NOT trashed AND is_video), 0), COALESCE(sum(size) FILTER (WHERE trashed), 0)
+		FROM (SELECT max(size) AS size, min(trashed) AS trashed, max(mime LIKE 'video/%' AND NOT is_motion) AS is_video
+			FROM items WHERE hash IN (SELECT hash FROM cloud_copies) GROUP BY hash)`).
+		Scan(&status.PhotoBytes, &status.VideoBytes, &status.TrashBytes)
 	if err != nil {
 		return status, err
 	}

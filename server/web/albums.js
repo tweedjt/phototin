@@ -9,6 +9,7 @@ const collections = [
   ['favorites', 'heart', 'Favorites'],
   ['similar', 'similar', 'Similar photos'],
   ['shares', 'share', 'Shared links'],
+  ['hidden', 'hidden', 'Hidden'],
   ['trash', 'trash', 'Trash'],
 ]
 

@@ -9,13 +9,13 @@ const canSend = isAndroid || Boolean(navigator.canShare?.({ files: [new File([''
 // The iPhone app shows Apple's share sheet, with "Create link" in it. Elsewhere this asks first.
 export async function share(assets) {
   if (!assets.length) return false
-  const canLink = !isOnPhone() && assets.every(isMine)
+  const canLink = !isOnPhone() && assets.every(asset => isMine(asset) && !asset.hidden)
   if (isInApp && !isAndroid) {
     known = assets
     tellApp({ photos: assets.map(({ id, name }) => ({ id, name })), canLink })
     return false
   }
-  if (!canSend) return canLink ? shareAssets(assets) : notify('Only your own photos can be shared by link.')
+  if (!canSend) return canLink ? shareAssets(assets) : notify('Only your own photos can be shared by link, and not while they are hidden.')
   $('send-title').textContent = plural(assets.length, 'item')
   $('send-link').hidden = !canLink
   const choice = await ask()

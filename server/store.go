@@ -227,6 +227,7 @@ CREATE TABLE IF NOT EXISTS settings (
 		PRIMARY KEY (provider, subject),
 		UNIQUE (user_id, provider)
 	) WITHOUT ROWID;`,
+	`ALTER TABLE assets ADD COLUMN is_hidden INTEGER NOT NULL DEFAULT 0;`,
 }
 
 const dropViews = `DROP VIEW IF EXISTS items; DROP VIEW IF EXISTS album_people;`
@@ -245,7 +246,7 @@ CREATE VIEW items AS SELECT a.*,
 	(SELECT name FROM users WHERE users.id = a.owner_id) AS owner
 FROM assets a`
 
-const columns = `id, name, path, mime, size, taken_at, duration, camera, latitude, longitude, favorite, trashed, place, motion, edited, hash, owner_id, COALESCE(owner, '')`
+const columns = `id, name, path, mime, size, taken_at, duration, camera, latitude, longitude, favorite, trashed, is_hidden, place, motion, edited, hash, owner_id, COALESCE(owner, '')`
 
 // Asset is one photo or video in someone's library. Hash is the SHA-256 of the
 // original file. TakenAt is the local time where it was taken, without a zone.
@@ -262,6 +263,7 @@ type Asset struct {
 	Longitude *float64 `json:"longitude"`
 	Favorite  bool     `json:"favorite"`
 	Trashed   bool     `json:"trashed"`
+	Hidden    bool     `json:"hidden"`
 	Place     string   `json:"place"`
 	Motion    *string  `json:"motion"`
 	Edited    bool     `json:"edited"`
@@ -281,6 +283,7 @@ type Month struct {
 type Changes struct {
 	Favorite *bool `json:"favorite"`
 	Trashed  *bool `json:"trashed"`
+	Hidden   *bool `json:"hidden"`
 }
 
 type Store struct{ db *sql.DB }
@@ -357,7 +360,8 @@ func (s *Store) Add(a Asset) error {
 func (a Account) Update(id string, c Changes) (Asset, error) {
 	err := changedOne(a.db.Exec(`UPDATE assets SET
 		favorite = COALESCE(?, favorite),
-		trashed = COALESCE(?, trashed) WHERE id = ? AND owner_id = ?`, c.Favorite, c.Trashed, id, a.User.ID))
+		trashed = COALESCE(?, trashed),
+		is_hidden = COALESCE(?, is_hidden) WHERE id = ? AND owner_id = ?`, c.Favorite, c.Trashed, c.Hidden, id, a.User.ID))
 	if err != nil {
 		return Asset{}, err
 	}
@@ -372,10 +376,10 @@ func (a Account) Update(id string, c Changes) (Asset, error) {
 func (a Account) Get(id string) (Asset, error) {
 	asset, err := scanAsset(a.db.QueryRow(`SELECT `+columns+` FROM items
 		WHERE (owner_id = ? AND (id = ? OR hash = ?))
-		OR (id = ? AND trashed = 0 AND id IN (
+		OR (id = ? AND trashed = 0 AND is_hidden = 0 AND id IN (
 			SELECT asset_id FROM album_assets JOIN album_people USING (album_id) WHERE user_id = ?
 			UNION SELECT motion FROM items JOIN album_assets ON asset_id = id
-			JOIN album_people USING (album_id) WHERE user_id = ?))`,
+			JOIN album_people USING (album_id) WHERE user_id = ? AND is_hidden = 0))`,
 		a.User.ID, id, id, id, a.User.ID, a.User.ID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return asset, ErrNotFound
@@ -442,7 +446,11 @@ func (s *Store) Delete(id string) error {
 }
 
 func (a Account) Months(f Filter) ([]Month, error) {
-	f, err := a.withShowing(f)
+	f, err := a.showHidden(f)
+	if err != nil {
+		return nil, err
+	}
+	f, err = a.withShowing(f)
 	if err != nil {
 		return nil, err
 	}
@@ -460,7 +468,11 @@ func (a Account) Months(f Filter) ([]Month, error) {
 
 // List returns the matching assets, newest first.
 func (a Account) List(f Filter) ([]Asset, error) {
-	f, err := a.withShowing(f)
+	f, err := a.showHidden(f)
+	if err != nil {
+		return nil, err
+	}
+	f, err = a.withShowing(f)
 	if err != nil {
 		return nil, err
 	}
@@ -480,7 +492,7 @@ type scanner interface{ Scan(...any) error }
 
 func scanAsset(row scanner) (a Asset, err error) {
 	err = row.Scan(&a.ID, &a.Name, &a.Path, &a.Mime, &a.Size, &a.TakenAt, &a.Duration,
-		&a.Camera, &a.Latitude, &a.Longitude, &a.Favorite, &a.Trashed, &a.Place, &a.Motion, &a.Edited, &a.Hash, &a.OwnerID, &a.Owner)
+		&a.Camera, &a.Latitude, &a.Longitude, &a.Favorite, &a.Trashed, &a.Hidden, &a.Place, &a.Motion, &a.Edited, &a.Hash, &a.OwnerID, &a.Owner)
 	return a, err
 }
 

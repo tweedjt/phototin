@@ -48,6 +48,8 @@
     <symbol id="i-recap" viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="11" height="17" rx="2"/><path d="M3.5 7v10M20.5 7v10M12 9l.9 2 2.1.2-1.6 1.4.5 2.1L12 13.6l-1.9 1.1.5-2.1L9 11.2l2.1-.2z"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7l4-3.5 4 3.5M8 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-hidden" viewBox="0 0 24 24"><path d="M4 4l16 16M9.6 6.3A9.6 9.6 0 0 1 12 6c5 0 8 4 9 6a14 14 0 0 1-3 3.8M6.2 8A14 14 0 0 0 3 12c1 2 4 6 9 6a9.5 9.5 0 0 0 4-.9M10 10a2.8 2.8 0 0 0 4 4"/></symbol>
+    <symbol id="i-shown" viewBox="0 0 24 24"><path d="M3 12c1-2 4-6 9-6s8 4 9 6c-1 2-4 6-9 6s-8-4-9-6z"/><circle cx="12" cy="12" r="2.8"/></symbol>
     <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 19c.5-3.5 3-5 6.5-5s6 1.5 6.5 5M15.5 5.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .7 3.2 2.2 3.5 4.5"/></symbol>
     <symbol id="i-similar" viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="1.5"/><path d="M18 9h.5A1.5 1.5 0 0 1 20 10.5v8a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 9 18.5V18"/></symbol>
   </svg>
@@ -96,6 +98,8 @@
     <button data-action="share" class="tool" aria-label="Share"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
     <button data-action="edit" class="tool" aria-label="Edit date and place"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>
     <button data-action="download" class="tool" aria-label="Download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>
+    <button data-action="hide" class="tool" aria-label="Hide"><svg class="icon" aria-hidden="true"><use href="#i-hidden"/></svg></button>
+    <button data-action="unhide">Unhide</button>
     <button data-action="remove">Remove</button>
     <button data-action="not-person">Not this person</button>
     <button data-action="trash" class="tool" aria-label="Move to trash"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
@@ -134,6 +138,7 @@
       <div id="who" hidden></div>
       <dl id="facts"></dl>
       <button id="edit">Edit date and place</button>
+      <button id="hide">Hide</button>
     </div>
   </dialog>
 
@@ -222,7 +227,7 @@
       <p id="password-rule" class="hint">At least 12 characters.</p>
       <label id="password-limit-label">Storage limit in GB <input id="password-limit" type="number" inputmode="decimal" min="0.1" max="1000000" step="any" required></label>
       <label id="password-unlimited-label" class="check"><input id="password-unlimited" type="checkbox"> No limit</label>
-      <button class="solid" value="save">Save</button>
+      <button id="password-save" class="solid" value="save">Save</button>
       <button value="cancel" formnovalidate>Cancel</button>
     </form>
   </dialog>

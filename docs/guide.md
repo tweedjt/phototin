@@ -15,6 +15,7 @@
 - [Import existing photos](#import-existing-photos)
 - [Live Photos](#live-photos)
 - [Search and map](#search-and-map)
+- [Hidden photos](#hidden-photos)
 - [Sharing](#sharing)
 - [Correcting dates and places](#correcting-dates-and-places)
 - [Similar photos](#similar-photos)
@@ -209,6 +210,18 @@ Safari's photo picker is expected to send only the still. Copying originals into
 Search by town, region, country, album, camera, file name, month, year, or the words photo, video and live.
 Words combine, so `hawaii june 2024` works. Place names and the map are built in, so locations are never sent
 anywhere. The exception is tapping a photo's coordinates, which opens Apple Maps.
+
+## Hidden photos
+
+Hold a photo or video and choose Hide, for when you show someone your library. It leaves your photos, albums, search, the
+map, People, memories, recaps, the widget and shared links, also for people you share an album with.
+
+Find it again in Albums → Hidden. That needs Face ID or whatever else unlocks your phone in the apps, and your password in
+a browser. It locks when you leave it, and after 5 minutes. A hidden photo that you delete only shows in the trash while
+Hidden is open.
+
+Hidden photos are still backed up, and “Download everything” includes them. On the server they are normal files, which
+whoever runs it can open.
 
 ## Sharing
 

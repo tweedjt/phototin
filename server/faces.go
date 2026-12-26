@@ -372,7 +372,7 @@ func (a Account) SetFaces(isOn bool) error {
 func (a Account) FacePeople() ([]FacePerson, error) {
 	rows, err := a.db.Query(`SELECT face_people.id, face_people.name, count(DISTINCT asset_id) AS photos, hidden
 		FROM face_people JOIN faces ON person_id = face_people.id JOIN assets ON assets.id = asset_id
-		WHERE face_people.owner_id = ? AND trashed = 0 GROUP BY 1 HAVING photos >= ? OR face_people.name != ''
+		WHERE face_people.owner_id = ? AND trashed = 0 AND is_hidden = 0 GROUP BY 1 HAVING photos >= ? OR face_people.name != ''
 		ORDER BY face_people.name = '', photos DESC, face_people.id`, a.User.ID, fewFaces)
 	if err != nil {
 		return nil, err
@@ -428,7 +428,7 @@ func (a Account) faceImage(id int64) (string, error) {
 	var assetID string
 	var face Face
 	err := a.db.QueryRow(`SELECT asset_id, left, top, right, bottom FROM faces JOIN face_people ON face_people.id = person_id JOIN assets ON assets.id = asset_id
-		WHERE person_id = ? AND face_people.owner_id = ? AND trashed = 0 ORDER BY (right - left) * (bottom - top) DESC, faces.id LIMIT 1`, id, a.User.ID).
+		WHERE person_id = ? AND face_people.owner_id = ? AND trashed = 0 AND is_hidden = 0 ORDER BY (right - left) * (bottom - top) DESC, faces.id LIMIT 1`, id, a.User.ID).
 		Scan(&assetID, &face.Left, &face.Top, &face.Right, &face.Bottom)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", ErrNotFound

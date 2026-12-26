@@ -10,7 +10,7 @@ type Pin struct {
 // Pins returns everything with a location, newest first.
 func (a Account) Pins() ([]Pin, error) {
 	rows, err := a.db.Query(`SELECT id, latitude, longitude, place FROM items
-		WHERE owner_id = ? AND trashed = 0 AND is_motion = 0 AND latitude IS NOT NULL AND longitude IS NOT NULL
+		WHERE owner_id = ? AND trashed = 0 AND is_hidden = 0 AND is_motion = 0 AND latitude IS NOT NULL AND longitude IS NOT NULL
 		ORDER BY taken_at DESC`, a.User.ID)
 	if err != nil {
 		return nil, err

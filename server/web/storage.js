@@ -7,10 +7,14 @@ export function storageBar(status, title) {
   return bar(title, summary, total, [...storageParts(status), { name: 'Free', size: free, color: 'var(--free)' }])
 }
 
-// The cloud can't tell photos from videos, because everything there is encrypted.
+// The cloud can't tell photos from videos, because everything there is encrypted. Your server knows what it sent.
 export function cloudBar(cloud) {
-  const { limit, used } = cloud
-  const parts = [{ name: 'Encrypted copies', size: used, color: 'var(--cloud)' }, { name: 'Free', size: Math.max(0, limit - used), color: 'var(--free)' }]
+  const { limit, used, photoBytes, videoBytes, trashBytes } = cloud
+  const parts = [
+    ...mediaParts(cloud),
+    { name: 'Albums and recently deleted', size: used - photoBytes - videoBytes - trashBytes, color: 'var(--other)' },
+  ].filter(({ size }) => size > 0)
+  parts.push({ name: 'Free', size: Math.max(0, limit - used), color: 'var(--free)' })
   return el('a', { className: 'to-cloud', href: '#cloud' },
     bar('PhotoTin Cloud', limit ? `${fileSize(used)} of ${fileSize(limit)} used` : '', limit || 1, parts, cloudNote(cloud)))
 }
@@ -37,14 +41,21 @@ function bar(title, summary, total, parts, note = '') {
     note ? el('p', { className: 'storage-note' }, note) : '')
 }
 
-function storageParts({ bytes, photoBytes, videoBytes, trashBytes, free, limit, total }) {
+function storageParts(status) {
+  const { bytes, free, limit, total } = status
   const parts = [
-    { name: 'Photos', size: photoBytes, color: 'var(--photos)' },
-    { name: 'Videos', size: videoBytes, color: 'var(--videos)' },
-    { name: 'Trash', size: trashBytes, color: 'var(--trash)' },
+    ...mediaParts(status),
     { name: isOnPhone() ? 'Previews and albums' : limit ? 'No room on the disk' : 'Other files on this disk', size: total - bytes - free, color: 'var(--other)' },
   ]
   return parts.filter(({ size }) => size > 0)
+}
+
+function mediaParts({ photoBytes, videoBytes, trashBytes }) {
+  return [
+    { name: 'Photos', size: photoBytes, color: 'var(--photos)' },
+    { name: 'Videos', size: videoBytes, color: 'var(--videos)' },
+    { name: 'Trash', size: trashBytes, color: 'var(--trash)' },
+  ]
 }
 
 function segment({ name, size, color }, total) {

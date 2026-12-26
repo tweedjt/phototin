@@ -51,7 +51,9 @@ function show(asset, picture = null) {
   $('trash').hidden = asset.trashed || !mine
   $('share').hidden = asset.trashed
   $('favorite').hidden = !mine
-  $('add-to-album').hidden = !mine
+  $('add-to-album').hidden = !mine || asset.hidden
+  $('hide').hidden = !mine || asset.trashed
+  $('hide').textContent = asset.hidden ? 'Unhide' : 'Hide'
   $('edit').hidden = !mine
   $('restore').hidden = !asset.trashed
   $('download').href = `${originalUrl(asset.id)}?download=1`
@@ -157,8 +159,19 @@ async function toggleFavorite() {
 
 async function toggleTrash() {
   if (!current.trashed && !confirmTrash([current])) return
+  await takeAway({ trashed: !current.trashed })
+}
+
+async function toggleHidden() {
+  const hidden = !current.hidden
+  await takeAway({ hidden })
+  if (hidden) notify('Hidden. Find it in Albums, under Hidden.')
+}
+
+// After this change the photo is no longer in the grid it was opened from, so the next one is shown.
+async function takeAway(changes) {
   const next = await neighbour(current, 1) ?? await neighbour(current, -1)
-  await update(current, { trashed: !current.trashed })
+  await update(current, changes)
   haptic('press')
   await refresh()
   if (next) return show(next)
@@ -182,6 +195,7 @@ $('restore').onclick = toggleTrash
 $('info').onclick = () => showSheet(!isSheetOpen())
 $('details').addEventListener('opening', () => showMore(current))
 $('edit').onclick = editCurrent
+$('hide').onclick = toggleHidden
 $('live').onclick = () => playLive(false)
 
 // Hold to play. Muted, because browsers only allow sound after a tap.

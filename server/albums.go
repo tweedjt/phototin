@@ -24,12 +24,12 @@ func (a Account) Albums() ([]Album, error) {
 			(SELECT json_group_array(user_id) FROM album_members WHERE album_id = albums.id),
 			count(items.id),
 			(SELECT i.id FROM items i JOIN album_assets m ON m.asset_id = i.id
-			WHERE m.album_id = albums.id AND i.trashed = 0 AND i.is_motion = 0 ORDER BY i.taken_at DESC, i.id LIMIT 1)
+			WHERE m.album_id = albums.id AND i.trashed = 0 AND i.is_hidden = 0 AND i.is_motion = 0 ORDER BY i.taken_at DESC, i.id LIMIT 1)
 		FROM albums
 		JOIN users ON users.id = albums.owner_id
 		JOIN album_people ON album_people.album_id = albums.id AND album_people.user_id = ?
 		LEFT JOIN album_assets ON album_assets.album_id = albums.id
-		LEFT JOIN items ON items.id = asset_id AND trashed = 0 AND is_motion = 0
+		LEFT JOIN items ON items.id = asset_id AND trashed = 0 AND is_hidden = 0 AND is_motion = 0
 		GROUP BY albums.id ORDER BY max(items.taken_at) DESC, albums.name`, a.User.ID, a.User.ID)
 	if err != nil {
 		return nil, err

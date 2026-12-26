@@ -180,7 +180,7 @@ func assetsOf(group []lookalike) []Asset {
 
 func (a Account) lookalikes() ([]lookalike, error) {
 	rows, err := a.db.Query(`SELECT id, name, size, taken_at, owner_id, latitude, longitude, value, reviewed FROM items
-		JOIN fingerprints ON asset_id = id WHERE owner_id = ? AND trashed = 0 AND value != x'' ORDER BY size DESC, id`, a.User.ID)
+		JOIN fingerprints ON asset_id = id WHERE owner_id = ? AND trashed = 0 AND is_hidden = 0 AND value != x'' ORDER BY size DESC, id`, a.User.ID)
 	if err != nil {
 		return nil, err
 	}

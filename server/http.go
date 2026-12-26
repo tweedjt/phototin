@@ -39,6 +39,10 @@ func NewHandler(library *Library, checker *Checker) http.Handler {
 	private.HandleFunc("GET /api/assets/{id}/original", api.original)
 	private.HandleFunc("GET /api/assets/{id}/preview/{size}", api.preview)
 	private.HandleFunc("DELETE /api/trash", api.emptyTrash)
+	private.HandleFunc("GET /api/hidden", api.hiddenState)
+	private.HandleFunc("POST /api/hidden", api.openHidden)
+	private.HandleFunc("DELETE /api/hidden", api.lockHidden)
+	private.HandleFunc("POST /api/hidden/phone", api.openHiddenOnPhone)
 	private.HandleFunc("GET /api/albums", api.albums)
 	private.HandleFunc("POST /api/albums", api.createAlbum)
 	private.HandleFunc("PATCH /api/albums/{id}", api.renameAlbum)
@@ -385,6 +389,8 @@ func fail(w http.ResponseWriter, err error) {
 		http.Error(w, err.Error(), http.StatusGone)
 	case errors.Is(err, ErrOverLimit), errors.As(err, &tooLarge):
 		http.Error(w, ErrOverLimit.Error(), http.StatusInsufficientStorage)
+	case errors.Is(err, errHiddenIsLocked):
+		http.Error(w, err.Error(), http.StatusLocked)
 	case errors.Is(err, ErrNotFound):
 		http.Error(w, "not found", http.StatusNotFound)
 	case errors.Is(err, ErrUnsupported):
@@ -396,7 +402,7 @@ func fail(w http.ResponseWriter, err error) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 	case errors.Is(err, ErrTooManyCodes), errors.Is(err, ErrTooManyPasswords):
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
-	case errors.Is(err, ErrBadLogin), errors.Is(err, ErrWrongCode), errors.Is(err, ErrWrongSetupCode), errors.Is(err, errBadIdentity):
+	case errors.Is(err, ErrBadLogin), errors.Is(err, ErrWrongPassword), errors.Is(err, ErrWrongCode), errors.Is(err, ErrWrongSetupCode), errors.Is(err, errBadIdentity):
 		http.Error(w, err.Error(), http.StatusForbidden)
 	case errors.Is(err, ErrInvalidEdit), errors.Is(err, ErrBadAccount), errors.Is(err, ErrBadName), errors.Is(err, ErrBadLimit), errors.Is(err, ErrBadAddress), errors.Is(err, ErrOwnAccount):
 		http.Error(w, err.Error(), http.StatusBadRequest)

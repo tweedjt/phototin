@@ -63,11 +63,11 @@ func (a Account) writeList(w io.Writer, assets []Asset) error {
 		return err
 	}
 	list := csv.NewWriter(w)
-	list.Write([]string{"file", "original name", "taken", "place", "latitude", "longitude", "favorite", "albums"})
+	list.Write([]string{"file", "original name", "taken", "place", "latitude", "longitude", "favorite", "albums", "hidden"})
 	for _, asset := range assets {
 		list.Write([]string{
 			filepath.ToSlash(exportPath(asset)), asset.Name, asset.TakenAt, asset.Place,
-			degrees(asset.Latitude), degrees(asset.Longitude), yesNo(asset.Favorite), strings.Join(albums[asset.ID], "; "),
+			degrees(asset.Latitude), degrees(asset.Longitude), yesNo(asset.Favorite), strings.Join(albums[asset.ID], "; "), yesNo(asset.Hidden),
 		})
 	}
 	list.Flush()

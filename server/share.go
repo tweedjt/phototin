@@ -27,7 +27,7 @@ type SharedAsset struct {
 }
 
 const activeShares = `SELECT token, name, expires_at, (SELECT count(*) FROM share_assets
-		JOIN assets ON id = asset_id WHERE share_assets.token = shares.token AND trashed = 0)
+		JOIN assets ON id = asset_id WHERE share_assets.token = shares.token AND trashed = 0 AND is_hidden = 0)
 	FROM shares WHERE datetime(expires_at) > datetime('now')`
 
 func scanShare(row scanner) (share Share, err error) {
@@ -95,7 +95,7 @@ func (s *Store) Shared(token string) (Share, []SharedAsset, error) {
 	}
 
 	rows, err = s.db.Query(`SELECT id, mime LIKE 'video/%', duration FROM assets
-		JOIN share_assets ON asset_id = id WHERE token = ? AND trashed = 0 ORDER BY taken_at, id`, token)
+		JOIN share_assets ON asset_id = id WHERE token = ? AND trashed = 0 AND is_hidden = 0 ORDER BY taken_at, id`, token)
 	if err != nil {
 		return Share{}, nil, err
 	}
@@ -198,7 +198,7 @@ func (a API) sharedPath(token, id, size string) (string, error) {
 
 func (s *Store) isShared(token, id string) (shared bool, err error) {
 	err = s.db.QueryRow(`SELECT EXISTS (SELECT 1 FROM shares JOIN share_assets USING (token)
-		JOIN assets ON id = asset_id WHERE token = ? AND asset_id = ? AND trashed = 0
+		JOIN assets ON id = asset_id WHERE token = ? AND asset_id = ? AND trashed = 0 AND is_hidden = 0
 		AND datetime(expires_at) > datetime('now'))`, token, id).Scan(&shared)
 	return shared, err
 }

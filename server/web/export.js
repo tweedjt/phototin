@@ -8,7 +8,7 @@ export async function showExport() {
   const total = years.reduce((sum, { bytes }) => sum + bytes, 0)
   $('page').replaceChildren(el('div', { className: 'settings' },
     el('h2', {}, 'Everything'),
-    el('p', { className: 'hint' }, 'A zip with your original photos and videos in folders by year, and a list of albums, dates and places.'),
+    el('p', { className: 'hint' }, 'A zip with your original photos and videos in folders by year, and a list of albums, dates and places. Hidden ones are in it too.'),
     el('ul', {}, row('All years', fileSize(total), years.length ? download('') : '')),
     years.length > 1 ? el('h2', {}, 'One year at a time') : '',
     years.length > 1 ? el('ul', {}, ...years.map(yearRow)) : ''))

@@ -14,6 +14,8 @@ const (
 	sessionSeconds = 365 * 24 * 60 * 60
 )
 
+var ErrWrongPassword = errors.New("That password isn’t right")
+
 type accountKey struct{}
 
 // me is the signed-in account. Only routes behind requireLogin may call it.
@@ -66,7 +68,11 @@ func (a API) requirePassword(next http.HandlerFunc) http.HandlerFunc {
 			fail(w, err)
 			return
 		}
-		if _, err := a.library.checkPassword(me(r).User.Name, r.PostFormValue("current")); err != nil {
+		_, err = a.library.checkPassword(me(r).User.Name, r.PostFormValue("current"))
+		if errors.Is(err, ErrBadLogin) {
+			err = ErrWrongPassword
+		}
+		if err != nil {
 			fail(w, err)
 			return
 		}

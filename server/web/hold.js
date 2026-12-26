@@ -68,12 +68,13 @@ function letGo() {
   pressed = null
 }
 
-function choices({ favorite, trashed }, isOwn) {
+function choices({ favorite, trashed, hidden }, isOwn) {
   return [
     isOwn && ['favorite', favorite ? 'Remove from favorites' : 'Add to favorites', 'heart'],
     ['share', 'Share', 'send'],
-    isOwn && ['album', 'Add to album', 'album'],
+    isOwn && !hidden && ['album', 'Add to album', 'album'],
     ['select', 'Select', 'select'],
+    isOwn && !trashed && (hidden ? ['unhide', 'Unhide', 'shown'] : ['hide', 'Hide', 'hidden']),
     isOwn && trashed && ['restore', 'Restore', 'restore'],
     isOwn && !trashed && ['trash', 'Move to trash', 'trash'],
   ].filter(Boolean)

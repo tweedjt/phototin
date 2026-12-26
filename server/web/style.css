@@ -95,7 +95,9 @@ header {
 [data-page=day] #add,
 :is([data-page=shares], [data-page=similar], [data-page=account], [data-page=cloud], [data-page=people], [data-page=settings], [data-page=add-phone], [data-page=add-person], [data-page=welcome], [data-page=away], [data-page=import], [data-page=export], [data-page=recaps], [data-page=faces], [data-page=setup-check], [data-page=second-copy]) :is(#jump-label, #select, #add),
 body:not([data-page=search]) #search,
-[data-page=trash] #add, [data-page=area] #add,
+[data-page=trash] #add, [data-page=hidden] #add, .is-locked :is(#select, #jump-label),
+body:not([data-page=hidden]) [data-action=unhide], [data-page=hidden] #selection :is([data-action=album], [data-action=hide]),
+[data-page=area] #add,
 .borrowed-album :is(#album-people, #share-album, #rename-album, #delete-album),
 body:not(.borrowed-album) #leave-album,
 body:not([data-page=album]) :is(#album-menu, [data-action=remove]),
@@ -103,7 +105,7 @@ body:not([data-page=person]) :is(#person-menu, [data-action=not-person]),
 [data-page=person] #add,
 body:not([data-page=albums]) #new-album,
 body:not([data-page=trash]) :is(#empty-trash, [data-action=restore]),
-[data-page=trash] #selection :is([data-action=favorite], [data-action=album], [data-action=share], [data-action=edit], [data-action=trash]) { display: none }
+[data-page=trash] #selection :is([data-action=hide], [data-action=favorite], [data-action=album], [data-action=share], [data-action=edit], [data-action=trash]) { display: none }
 
 #search { flex: 1; min-width: 0; height: 36px; margin-left: 6px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--raised); color: inherit; font: inherit; font-size: 16px }
 
@@ -450,6 +452,10 @@ button:disabled { opacity: .35; pointer-events: none }
 .profile { display: flex; align-items: center; gap: 14px; padding: 18px 0 }
 .profile .initial { width: 56px; height: 56px; font-size: 24px }
 .profile strong { font-size: 20px; overflow-wrap: anywhere }
+.locked { display: grid; justify-items: center; gap: 14px; padding: 22vh 20px 0 }
+.locked .icon { width: 44px; height: 44px; color: var(--quiet) }
+.locked h2 { margin: 0 0 6px }
+.to-trash { display: block; padding: 26px 16px; color: var(--quiet); text-align: center }
 .settings .collections { padding: 0 }
 .settings .collections a { min-height: 62px }
 .settings .wide { display: block; width: 100%; padding: 0; border-top: 1px solid var(--line); border-radius: 0; min-height: 50px; text-align: left }
@@ -600,7 +606,7 @@ a.solid { display: inline-grid; place-items: center; min-height: 44px; padding: 
 #facts dd { text-align: right }
 #facts #text-in { text-align: left }
 #facts a { color: #6cb0ff }
-#edit { width: 100%; min-height: 48px; margin: 12px 0 0; border-radius: 14px; background: #2c2c2e; font-weight: 600; text-decoration: none }
+#edit, #hide { width: 100%; min-height: 48px; margin: 12px 0 0; border-radius: 14px; background: #2c2c2e; font-weight: 600; text-decoration: none }
 #hold { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; backdrop-filter: none; box-shadow: none; overflow: hidden; user-select: none; -webkit-user-select: none }
 .hold-shade { position: absolute; inset: 0; background: rgb(0 0 0 / .45); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px) }
 #hold img { position: absolute; border-radius: 16px; object-fit: cover; box-shadow: 0 18px 60px rgb(0 0 0 / .5); -webkit-touch-callout: none; -webkit-user-drag: none }

@@ -11,6 +11,7 @@ import { showAddPhone, showAway, showInvite, showWelcome } from './phones.js'
 import { searchText, setSearch, showSuggestions } from './search.js'
 import { showAccount, showPeople, showSettings } from './people.js'
 import { showSetupCheck } from './setup.js'
+import { leaveHidden, showHidden } from './hidden.js'
 import { hidePerson, namePerson, notThisPerson, showFaces } from './faces.js'
 import { recapInvite, showRecap, showRecaps } from './recap.js'
 import { watchHolding } from './hold.js'
@@ -33,6 +34,7 @@ const grids = {
   photos: { title: 'Photos', query: 'view=library', empty: 'Tap + to add photos and videos.' },
   videos: { title: 'Videos', query: 'view=videos', empty: 'No videos yet.' },
   favorites: { title: 'Favorites', query: 'view=favorites', empty: 'No favorites yet.' },
+  hidden: { title: 'Hidden', query: 'view=hidden', empty: 'Nothing is hidden.' },
   trash: { title: 'Trash', query: 'view=trash', empty: 'Trash is empty.' },
 }
 const titles = { albums: 'Albums', backup: 'Backup', map: 'Map', search: 'Search', shares: 'Shared links', similar: 'Similar photos', account: 'Password and security', people: 'Family and friends', faces: 'People', recaps: 'Your years', recap: 'Your year', settings: 'Settings', 'add-phone': 'Add a phone', 'add-person': 'Invite someone', welcome: 'Welcome', away: 'Away from home', import: 'Import photos', export: 'Download everything', 'setup-check': 'Setup check', 'second-copy': 'Second copy', cloud: 'PhotoTin Cloud' }
@@ -67,6 +69,8 @@ async function navigate() {
   rememberPlace()
   setSearch(page === 'search' ? id : '')
   document.body.dataset.page = page
+  document.body.classList.remove('is-locked')
+  leaveHidden(page)
   document.body.classList.toggle('borrowed-album', Boolean(album && !album.isMine))
   const highlighted = page === 'settings' ? page : tab === 'faces' || tab === 'recaps' ? 'albums' : tab // Settings is not part of any tab
   document.querySelectorAll('nav a').forEach(link => { link.ariaCurrent = link.hash === `#${highlighted}` ? 'page' : null })
@@ -98,6 +102,7 @@ async function render() {
   const grid = gridFor(page)
   $('title').textContent = grid?.title ?? titles[page]
   if (page === 'photos') return showPhotos(grid)
+  if (page === 'hidden') return showHidden(() => showGrid(grid.query, grid.empty))
   if (grid) return showGrid(grid.query, grid.empty)
   leaveGrid()
   $('jump-label').hidden = true
@@ -154,6 +159,8 @@ const actions = {
   favorite: assets => updateAll(assets, { favorite: true }),
   trash: assets => confirmTrash(assets) && updateAll(assets, { trashed: true }),
   restore: assets => updateAll(assets, { trashed: false }),
+  hide: assets => setHidden(assets, true),
+  unhide: assets => setHidden(assets, false),
   remove: assets => Promise.all(assets.map(({ id }) => api(`albums/${album.id}/assets/${id}`, 'DELETE'))),
   album: pickAlbum,
   'not-person': assets => notThisPerson(person, assets),
@@ -165,6 +172,11 @@ const actions = {
 const worksOnAnyone = [actions.download, actions.remove, actions.share]
 
 const updateAll = (assets, changes) => Promise.all(assets.map(asset => update(asset, changes)))
+
+async function setHidden(assets, hidden) {
+  await updateAll(assets, { hidden })
+  if (hidden) notify('Hidden. Find it in Albums, under Hidden.')
+}
 
 async function applyToSelected({ target }) {
   const action = actions[target.closest('[data-action]')?.dataset.action]
@@ -286,6 +298,8 @@ watchHolding({
   },
   trash: asset => act(actions.trash, asset),
   restore: asset => act(actions.restore, asset),
+  hide: asset => act(actions.hide, asset),
+  unhide: asset => act(actions.unhide, asset),
 })
 watchDragging()
 watchScrolling()

@@ -9,9 +9,10 @@ import (
 )
 
 var views = map[string]string{
-	"library":   "trashed = 0",
-	"favorites": "trashed = 0 AND favorite = 1",
-	"videos":    "trashed = 0 AND mime LIKE 'video/%'",
+	"library":   "trashed = 0 AND is_hidden = 0",
+	"favorites": "trashed = 0 AND is_hidden = 0 AND favorite = 1",
+	"videos":    "trashed = 0 AND is_hidden = 0 AND mime LIKE 'video/%'",
+	"hidden":    "trashed = 0 AND is_hidden = 1",
 	"trash":     "trashed = 1",
 }
 
@@ -38,7 +39,8 @@ type Filter struct {
 	Box    *Box
 	Person int64
 
-	showing string // photos of what is searched for, as JSON
+	withHidden bool   // hidden photos in the trash show up too
+	showing    string // photos of what is searched for, as JSON
 }
 
 // Box is an area of the map, including its edges.
@@ -52,6 +54,9 @@ func (f Filter) where(userID int64) (string, []any) {
 		args = append(args, values...)
 	}
 
+	if !f.withHidden || f.Album != 0 {
+		add("is_hidden = 0")
+	}
 	if f.Album == 0 {
 		add("owner_id = ?", userID)
 	} else {
@@ -139,7 +144,7 @@ func (a Account) Suggestions() (Suggestions, error) {
 
 func (a Account) mostCommon(column string) ([]Suggestion, error) {
 	rows, err := a.db.Query(`SELECT `+column+`, count(*) FROM items
-		WHERE owner_id = ? AND trashed = 0 AND is_motion = 0 AND `+column+` != ''
+		WHERE owner_id = ? AND trashed = 0 AND is_hidden = 0 AND is_motion = 0 AND `+column+` != ''
 		GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 12`, a.User.ID)
 	if err != nil {
 		return nil, err

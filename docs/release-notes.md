@@ -1,4 +1,4 @@
-- **Bring back my photos:** if your server is lost and you had a copy in PhotoTin Cloud, connect a new server in the app and tap one button. Albums and accounts are there right away, and the photos follow, newest first.
-- A restored server has its import folders again.
+- **Hide photos and videos:** hold one and choose Hide. It leaves your library, albums, search, map and shared links, and waits in Albums → Hidden, behind Face ID in the app or your password in a browser.
+- **See what fills PhotoTin Cloud:** the Backup tab shows photos, videos and trash for the cloud too, like it does for your server.
 
 To update, run `docker compose pull && docker compose up -d`. The Android app is at [phototin.app](https://phototin.app).

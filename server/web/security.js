@@ -52,9 +52,10 @@ export function lastUsed(date) {
 
 // Returns the filled-in form, or null when cancelled. A limit in bytes, or null for
 // none, adds the storage fields.
-export async function askPassword(title, { name = false, current = false, fresh = true, limit } = {}) {
+export async function askPassword(title, { name = false, current = false, fresh = true, limit, button = 'Save' } = {}) {
   $('password').querySelector('form').reset()
   $('password-title').textContent = title
+  $('password-save').textContent = button
   showField('password-name', name)
   showField('password-current', current)
   showField('password-new', fresh)

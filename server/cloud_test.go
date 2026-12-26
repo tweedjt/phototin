@@ -108,6 +108,9 @@ func TestCloudCopyAndRestore(t *testing.T) {
 	if len(cloud.files) != 3 {
 		t.Errorf("got %d files, want two photos and the database", len(cloud.files))
 	}
+	if status.PhotoBytes == 0 || status.VideoBytes != 0 || status.TrashBytes != 0 || status.PhotoBytes >= status.Used {
+		t.Errorf("wrong idea of what is in the cloud: %+v", status)
+	}
 	moved := httptest.NewServer(cloud)
 	defer moved.Close()
 	if err := library.ConnectCloud(moved.URL + "/#SECRET"); err != nil {

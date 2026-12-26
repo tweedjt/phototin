@@ -30,6 +30,15 @@ func (l *Library) startPhone(userID int64, device string) (key, session string, 
 	return key, session, err
 }
 
+// sessionOfPhone finds where an app browses, by the key it uploads with.
+func (l *Library) sessionOfPhone(key string) (session string, err error) {
+	err = l.db.QueryRow(`SELECT hash FROM sessions WHERE key_id = (SELECT id FROM sessions WHERE hash = ? AND is_key)`, key).Scan(&session)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return session, err
+}
+
 func (l *Library) endPhone(key string) error {
 	_, err := l.db.Exec(`DELETE FROM sessions WHERE hash = ? AND is_key`, hashSecret(key))
 	return err
@@ -47,9 +56,9 @@ func (l *Library) saveSession(secret string, userID int64, label string, isKey b
 }
 
 func (l *Library) accountFor(secret string) (Account, error) {
-	account := Account{Library: l}
-	user := &account.User
 	hash := hashSecret(secret)
+	account := Account{Library: l, session: hash}
+	user := &account.User
 	err := l.db.QueryRow(`SELECT users.id, name, is_admin, folder, is_key FROM users
 		JOIN sessions ON user_id = users.id WHERE hash = ?`, hash).
 		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.Folder, &account.ViaKey)

@@ -52,7 +52,8 @@ type User struct {
 type Account struct {
 	*Library
 	User
-	ViaKey bool
+	ViaKey  bool
+	session string // which sign-in this is
 }
 
 func (l *Library) Users() ([]User, error) {

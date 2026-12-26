@@ -43,6 +43,11 @@ let keepsKeys = false
 window.keepKeys = () => { keepsKeys = true }
 export const canKeepKey = () => keepsKeys
 
+// Apps that can ask for Face ID, or how else the phone is unlocked, say so.
+let asksPhone = false
+window.askPhone = () => { asksPhone = true }
+export const canAskPhone = () => asksPhone
+
 export const tellApp = message => app?.postMessage(message)
 
 // A small tap that can be felt: 'tick' while choosing, 'press' for something that happened.
