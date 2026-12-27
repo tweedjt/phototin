@@ -105,7 +105,7 @@ export function watchPages(currentTab) {
 }
 
 function describePage() {
-  const isCovered = document.querySelector('dialog[open], #selection:not([hidden]), #progress:not([hidden])')
+  const isCovered = document.querySelector('dialog[open], #hold:popover-open, #selection:not([hidden]), #progress:not([hidden])')
   const needsAttention = document.querySelector('#backup-tab.attention') !== null
   const isGlass = document.documentElement.dataset.theme === 'glass'
   app?.postMessage({ tab, needsAttention, showsBar: isGlass && !isCovered && tab !== '' })
@@ -139,5 +139,6 @@ if (isInApp) {
   document.body.append(strip)
   const watcher = new MutationObserver(describePage)
   watcher.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['open', 'hidden', 'data-theme', 'class'] })
+  $('hold').addEventListener('toggle', describePage) // opening it changes no attribute
   app.postMessage('ready')
 }

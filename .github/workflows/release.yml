@@ -47,6 +47,7 @@ jobs:
             ghcr.io/${{ github.repository }}:${{ steps.version.outputs.full }}
             ghcr.io/${{ github.repository }}:${{ steps.version.outputs.minor }}
             ghcr.io/${{ github.repository }}:latest
-      - run: gh release create "$GITHUB_REF_NAME" --title "PhotoTin ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
+      # The commit of a version says what changed.
+      - run: gh release create "$GITHUB_REF_NAME" --title "$(git log -1 --format=%s)" --notes "$(git log -1 --format=%b)"
         env:
           GH_TOKEN: ${{ github.token }}

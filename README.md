@@ -58,7 +58,7 @@ For Kubernetes, there is an example in [deploy/kubernetes.yaml](deploy/kubernete
 - [Importing photos](docs/guide.md#import-existing-photos) from Google, Apple or a folder
 - [The API](docs/guide.md#api)
 
-The code is in [server](server).
+The [changelog](CHANGELOG.md) says what is new in each version. The code is in [server](server).
 
 ## Questions, bugs and security
 

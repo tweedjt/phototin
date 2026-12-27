@@ -43,6 +43,8 @@ export function watchHolding(actions) {
   layer.addEventListener('click', event => {
     if (performance.now() - releasedAt < 120) event.stopImmediatePropagation()
   }, { capture: true })
+  // Nothing behind the menu moves, whichever finger tries.
+  for (const name of ['touchmove', 'wheel']) layer.addEventListener(name, event => event.preventDefault(), { passive: false })
   addEventListener('scroll', letGo, { passive: true })
 
   page.addEventListener('contextmenu', event => {

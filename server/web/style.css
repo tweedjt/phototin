@@ -607,7 +607,7 @@ a.solid { display: inline-grid; place-items: center; min-height: 44px; padding: 
 #facts #text-in { text-align: left }
 #facts a { color: #6cb0ff }
 #edit, #hide { width: 100%; min-height: 48px; margin: 12px 0 0; border-radius: 14px; background: #2c2c2e; font-weight: 600; text-decoration: none }
-#hold { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; backdrop-filter: none; box-shadow: none; overflow: hidden; user-select: none; -webkit-user-select: none }
+#hold { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; backdrop-filter: none; box-shadow: none; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none }
 .hold-shade { position: absolute; inset: 0; background: rgb(0 0 0 / .45); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px) }
 #hold img { position: absolute; border-radius: 16px; object-fit: cover; box-shadow: 0 18px 60px rgb(0 0 0 / .5); -webkit-touch-callout: none; -webkit-user-drag: none }
 .hold-menu { position: absolute; width: 250px; border-radius: 16px; background: rgb(44 44 48 / .92); color: #f5f5f7; box-shadow: 0 18px 50px rgb(0 0 0 / .45); transform-origin: 30% 0; overflow: hidden }
