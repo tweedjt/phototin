@@ -53,6 +53,7 @@ func main() {
 	go NewImporter(library).Run()
 	go checker.Run()
 	go library.BackUpDaily()
+	go library.ClearOldTrash()
 	go library.CopyEverything()
 	go library.CopyToCloud()
 	go library.FinishReturning()

@@ -228,6 +228,12 @@ CREATE TABLE IF NOT EXISTS settings (
 		UNIQUE (user_id, provider)
 	) WITHOUT ROWID;`,
 	`ALTER TABLE assets ADD COLUMN is_hidden INTEGER NOT NULL DEFAULT 0;`,
+	// What is in the trash already gets the full time from now on.
+	`ALTER TABLE assets ADD COLUMN trashed_at TEXT;
+	UPDATE assets SET trashed_at = datetime('now') WHERE trashed;
+	CREATE TRIGGER assets_trashed AFTER UPDATE OF trashed ON assets WHEN NEW.trashed <> OLD.trashed BEGIN
+		UPDATE assets SET trashed_at = CASE WHEN NEW.trashed THEN datetime('now') END WHERE id = NEW.id;
+	END;`,
 }
 
 const dropViews = `DROP VIEW IF EXISTS items; DROP VIEW IF EXISTS album_people;`
@@ -246,7 +252,7 @@ CREATE VIEW items AS SELECT a.*,
 	(SELECT name FROM users WHERE users.id = a.owner_id) AS owner
 FROM assets a`
 
-const columns = `id, name, path, mime, size, taken_at, duration, camera, latitude, longitude, favorite, trashed, is_hidden, place, motion, edited, hash, owner_id, COALESCE(owner, '')`
+const columns = `id, name, path, mime, size, taken_at, duration, camera, latitude, longitude, favorite, trashed, trashed_at, is_hidden, place, motion, edited, hash, owner_id, COALESCE(owner, '')`
 
 // Asset is one photo or video in someone's library. Hash is the SHA-256 of the
 // original file. TakenAt is the local time where it was taken, without a zone.
@@ -263,6 +269,7 @@ type Asset struct {
 	Longitude *float64 `json:"longitude"`
 	Favorite  bool     `json:"favorite"`
 	Trashed   bool     `json:"trashed"`
+	DaysLeft  *int     `json:"daysLeft"` // in the trash
 	Hidden    bool     `json:"hidden"`
 	Place     string   `json:"place"`
 	Motion    *string  `json:"motion"`
@@ -491,8 +498,14 @@ func (a Account) List(f Filter) ([]Asset, error) {
 type scanner interface{ Scan(...any) error }
 
 func scanAsset(row scanner) (a Asset, err error) {
+	var trashedAt *string
 	err = row.Scan(&a.ID, &a.Name, &a.Path, &a.Mime, &a.Size, &a.TakenAt, &a.Duration,
-		&a.Camera, &a.Latitude, &a.Longitude, &a.Favorite, &a.Trashed, &a.Hidden, &a.Place, &a.Motion, &a.Edited, &a.Hash, &a.OwnerID, &a.Owner)
+		&a.Camera, &a.Latitude, &a.Longitude, &a.Favorite, &a.Trashed, &trashedAt, &a.Hidden, &a.Place, &a.Motion, &a.Edited, &a.Hash, &a.OwnerID, &a.Owner)
+	if trashedAt != nil {
+		if since, err := time.Parse(time.DateTime, *trashedAt); err == nil {
+			a.DaysLeft = daysLeft(&since, trashDays())
+		}
+	}
 	return a, err
 }
 

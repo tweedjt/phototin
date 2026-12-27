@@ -116,7 +116,7 @@ func (a API) session(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	respond(w, http.StatusOK, map[string]any{"app": "phototin", "needsSetup": needsSetup, "user": signedIn, "address": address, "plan": plan, "hasPassword": hasPassword, "hasCopyDrive": signedIn != nil && copyState != copyUnavailable, "version": version, "isOnPhone": a.library.isPhone}, nil)
+	respond(w, http.StatusOK, map[string]any{"app": "phototin", "needsSetup": needsSetup, "user": signedIn, "address": address, "plan": plan, "hasPassword": hasPassword, "trashDays": trashDays(), "hasCopyDrive": signedIn != nil && copyState != copyUnavailable, "version": version, "isOnPhone": a.library.isPhone}, nil)
 }
 
 func (a API) setUp(w http.ResponseWriter, r *http.Request) {

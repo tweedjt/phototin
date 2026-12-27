@@ -16,6 +16,7 @@
 - [Live Photos](#live-photos)
 - [Search and map](#search-and-map)
 - [Hidden photos](#hidden-photos)
+- [The trash](#the-trash)
 - [Sharing](#sharing)
 - [Correcting dates and places](#correcting-dates-and-places)
 - [Similar photos](#similar-photos)
@@ -222,6 +223,14 @@ Hidden is open.
 
 Hidden photos are still backed up, and “Download everything” includes them. On the server they are normal files, which
 whoever runs it can open.
+
+## The trash
+
+What you move to the trash is deleted after 30 days, and every photo there shows how long it has left. Until then you can
+restore it, and it still counts as used space. **Empty** deletes everything at once. A copy in PhotoTin Cloud, or on a
+second drive, keeps deleted photos for another 30 days.
+
+Set `PHOTOTIN_TRASH_DAYS` to another number of days, or to 0 to keep things until you empty the trash yourself.
 
 ## Sharing
 

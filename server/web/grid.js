@@ -1,5 +1,5 @@
 import { api, isVideo, previewUrl, recall, remember } from './api.js'
-import { $, el, icon } from './dom.js'
+import { $, el, icon, plural } from './dom.js'
 
 const columnSteps = [2, 3, 4, 5, 7, 10, 14]
 const observer = new IntersectionObserver(loadVisible, { rootMargin: '100% 0px' })
@@ -80,11 +80,12 @@ async function fill(section) {
 }
 
 function cell(asset) {
-  const label = [isVideo(asset) ? 'Video' : 'Photo', new Date(asset.takenAt).toLocaleString(), asset.place].filter(Boolean).join(', ')
+  const label = [isVideo(asset) ? 'Video' : 'Photo', new Date(asset.takenAt).toLocaleString(), asset.place, asset.daysLeft && `deleted in ${plural(asset.daysLeft, 'day')}`].filter(Boolean).join(', ')
   const button = el('button', { ariaLabel: label }, el('img', { loading: 'lazy', alt: '', src: previewUrl(asset.id, 'thumb') }))
   if (isVideo(asset)) button.append(el('span', { className: 'duration' }, clock(asset.duration)))
   if (asset.motion) button.append(el('span', { className: 'live-badge' }, icon('live')))
-  if (asset.favorite) button.append(el('span', { className: 'favorited' }, icon('heart')))
+  if (asset.daysLeft) button.append(el('span', { className: 'days-left' }, plural(asset.daysLeft, 'day')))
+  else if (asset.favorite) button.append(el('span', { className: 'favorited' }, icon('heart')))
   button.asset = asset
   return button
 }

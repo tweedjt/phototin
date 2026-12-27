@@ -11,6 +11,7 @@ services:
       PHOTOTIN_USER: ${PHOTOTIN_USER:-}
       PHOTOTIN_PASSWORD: ${PHOTOTIN_PASSWORD:-}
       PHOTOTIN_RECOGNITION: ${PHOTOTIN_RECOGNITION:-on}
+      PHOTOTIN_TRASH_DAYS: ${PHOTOTIN_TRASH_DAYS:-30}
     volumes:
       - ${PHOTOTIN_PHOTOS:-./photos}:/photos
       - ${PHOTOTIN_DATA:-./data}:/data

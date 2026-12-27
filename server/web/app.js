@@ -19,7 +19,7 @@ import { watchScrolling } from './scrubber.js'
 import { share } from './send.js'
 import { watchDragging } from './select.js'
 import { showExport } from './export.js'
-import { confirmTrash } from './trash.js'
+import { confirmTrash, trashNote } from './trash.js'
 import { showImport } from './import.js'
 import { showCloud } from './cloud.js'
 import { showSecondCopy } from './copy.js'
@@ -103,6 +103,7 @@ async function render() {
   $('title').textContent = grid?.title ?? titles[page]
   if (page === 'photos') return showPhotos(grid)
   if (page === 'hidden') return showHidden(() => showGrid(grid.query, grid.empty))
+  if (page === 'trash') return showTrash(grid)
   if (grid) return showGrid(grid.query, grid.empty)
   leaveGrid()
   $('jump-label').hidden = true
@@ -119,6 +120,11 @@ async function showPhotos(grid) {
   if (!document.querySelector('.recap-invite')) $('page').prepend(invite)
   remember('above the photos', [...document.querySelectorAll('.recap-invite, .memories')])
   if (!isInApp) document.querySelector('.empty')?.append(el('a', { className: 'solid', href: '#add-phone' }, 'Add a phone'))
+}
+
+async function showTrash(grid) {
+  await showGrid(grid.query, grid.empty)
+  if (document.body.dataset.page === 'trash' && document.querySelector('.month')) $('page').prepend(trashNote())
 }
 
 function gridFor(page) {
@@ -196,7 +202,7 @@ async function applyToSelected({ target }) {
 }
 
 async function emptyTrash() {
-  if (!confirm('Permanently delete everything in the trash from this server?')) return
+  if (!confirm('Permanently delete everything in the trash? This can’t be undone.')) return
   await api('trash', 'DELETE')
   await render()
 }

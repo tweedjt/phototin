@@ -2159,6 +2159,7 @@ func TestUpgradeKeepsAlbumsAndCopiesDatabase(t *testing.T) {
 	}
 	old := strings.Join(migrations[:4], ";") + `; PRAGMA user_version = 4;
 		INSERT INTO assets (id, name, path, mime, size, taken_at, live_id) VALUES ('abc', 'a.jpg', '2020/a.jpg', 'image/jpeg', 1, '2020-01-01T00:00:00', '');
+		INSERT INTO assets (id, name, path, mime, size, taken_at, live_id, trashed) VALUES ('old', 'b.jpg', '2020/b.jpg', 'image/jpeg', 1, '2020-01-01T00:00:00', '', 1);
 		INSERT INTO albums VALUES (7, 'Trip'); INSERT INTO album_assets VALUES (7, 'abc')`
 	if _, err := db.Exec(old); err != nil {
 		t.Fatal(err)
@@ -2178,6 +2179,9 @@ func TestUpgradeKeepsAlbumsAndCopiesDatabase(t *testing.T) {
 	}
 	if asset, err := alex(library).Get("abc"); err != nil || asset.Hash != "abc" {
 		t.Errorf("photo lost in upgrade: %+v (%v)", asset, err)
+	}
+	if trash, _ := alex(library).Trashed(); len(trash) != 1 || trash[0].DaysLeft == nil || *trash[0].DaysLeft != 30 {
+		t.Errorf("what was in the trash should get the full time: %+v", trash)
 	}
 	if !exists(path + ".before-upgrade-4") {
 		t.Error("no copy of the old database")

@@ -2,6 +2,13 @@
 
 What is new and what was fixed in the server. To update, run `docker compose pull && docker compose up -d`.
 
+## 0.12.0 · 2026-12-26 · The trash clears itself
+
+New:
+- What is in the trash is deleted after 30 days, and every photo there shows how many days it has left. What is in your trash now gets 30 days from this update.
+- `PHOTOTIN_TRASH_DAYS` changes that, and 0 turns it off.
+- Two small prints beside the tin on the sign-in page lead to the app and to GitHub.
+
 ## 0.11.2 · 2026-12-26 · Faster tabs, and a better look for sharing
 
 New:

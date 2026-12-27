@@ -10,11 +10,14 @@ let plan = null
 let onPhone = false
 let knowsPassword = true
 let ticket = null
+let trashDays = 0
 
 export const currentUser = () => user
 export const addressForOthers = () => publicAddress || location.origin
 // Only homelabbers who set PHOTOTIN_COPY see the server's own second copy.
 export const hasCopyDrive = () => hasDrive
+// How long things stay in the trash, or 0 for as long as people like.
+export const daysInTrash = () => trashDays
 export const hasPassword = () => knowsPassword
 export const currentPlan = () => plan
 // PhotoTin runs inside the app, for someone without a server.
@@ -37,6 +40,7 @@ export async function loadSession() {
   plan = session.plan
   onPhone = session.isOnPhone
   knowsPassword = session.hasPassword
+  trashDays = session.trashDays
   if (user) {
     showWhoIsSignedIn()
     return true
