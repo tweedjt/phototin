@@ -286,16 +286,57 @@ dialog { border: 0; color: inherit }
 #facts a { text-decoration: underline }
 #edit { margin: 6px 0 -8px -12px; text-decoration: underline }
 
-.sheet { width: min(340px, calc(100vw - 32px)); margin: auto; padding: 18px; border-radius: 10px; background: var(--raised) }
-.sheet::backdrop { background: rgb(0 0 0 / .6) }
-.sheet h2 { font-size: 17px; font-weight: 600 }
-.sheet form { display: grid; gap: 12px }
-.sheet label { display: grid; gap: 6px }
-.sheet input { min-height: 44px; padding: 0 12px; border: 1px solid var(--quiet); border-radius: 6px; background: var(--page); color: inherit; font: inherit; font-size: 16px }
-.sheet select { appearance: none; width: 100%; border: 1px solid var(--quiet); background: var(--page); font-size: 16px }
-.sheet .hint, #share-summary { color: var(--quiet); font-size: 13px }
-#picker > button, #picker-list button, #edit-places button { display: block; width: 100%; padding: 0; border-top: 1px solid var(--line); border-radius: 0; overflow: hidden; text-align: left; text-overflow: ellipsis }
-#picker-list { max-height: 45vh; margin-top: 10px; overflow: auto }
+/* Small windows come up from the bottom on a phone, above the keyboard, and stand in the middle elsewhere. */
+.sheet {
+  --field: color-mix(in srgb, var(--text) 9%, transparent);
+  width: min(430px, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--top) - var(--keyboard, 0px) - 24px);
+  margin: auto auto calc(max(8px, var(--bottom) - 14px) + var(--keyboard, 0px));
+  padding: 24px 20px 12px;
+  border-radius: 28px;
+  background: var(--raised);
+  overflow: auto;
+  animation: come-up .32s cubic-bezier(.2, .9, .3, 1);
+}
+@media (min-width: 640px) { .sheet { width: 380px; margin: auto } }
+@keyframes come-up { from { translate: 0 48px; opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none } }
+.sheet::backdrop { background: rgb(0 0 0 / .5) }
+.sheet h2 { font-size: 20px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance }
+.sheet form { display: grid; gap: 14px }
+.sheet label { display: grid; gap: 7px; font-size: 14px; font-weight: 500 }
+.sheet input { width: 100%; min-height: 50px; padding: 0 15px; border: 0; border-radius: 14px; background: var(--field); color: inherit; font: inherit; font-size: 16px; font-weight: 400 }
+.sheet input::placeholder { color: var(--quiet); opacity: 1 }
+.sheet .hint, #share-summary { color: var(--quiet); font-size: 14px; text-align: center; text-wrap: pretty }
+.sheet h2 + #share-summary { margin-top: -11px }
+.sheet button { min-height: 48px; border-radius: 14px; font-size: 16px }
+.sheet .solid { min-height: 52px; border-radius: 16px }
+.sheet .solid + button:last-child { margin-top: -8px }
+
+.sheet fieldset { min-width: 0; padding: 0; border: 0 }
+.sheet legend { margin-bottom: 7px; padding: 0; font-size: 14px; font-weight: 500 }
+.sheet h2:focus { outline: 0 }
+.pieces { display: flex; padding: 4px; border-radius: 15px; background: var(--field) }
+.sheet .pieces label { position: relative; flex: 1; place-items: center; align-content: center; min-height: 42px; border-radius: 11px; white-space: nowrap; cursor: pointer }
+.sheet .pieces input { position: absolute; inset: 0; min-height: 0; opacity: 0; cursor: pointer }
+.pieces label:has(:checked) { background: var(--text); color: var(--page); font-weight: 600 }
+.pieces label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px }
+
+/* Up to three photos, like prints in a hand. */
+.fan { display: flex; justify-content: center; padding: 6px 0 4px }
+.fan img { width: 96px; height: 96px; border: 3px solid #fff; border-radius: 12px; object-fit: cover; box-shadow: 0 6px 18px rgb(0 0 0 / .35) }
+.fan img + img { margin-left: -24px }
+.fan img:nth-child(2):not(:last-child) { z-index: 1; translate: 0 -5px }
+.fan img:first-child:not(:only-child) { rotate: -7deg }
+.fan img:last-child:not(:only-child) { rotate: 7deg }
+
+#picker > button { display: block; width: 100% }
+#picker-list, #member-list { max-height: 45vh; margin: 16px 0 6px; border-radius: 16px; background: var(--field); overflow: auto }
+#member-list { margin: 0; padding: 0 15px }
+#picker-list button, #edit-places button { display: block; width: 100%; padding: 0 15px; border-radius: 0; overflow: hidden; text-align: left; text-overflow: ellipsis }
+#picker-list button + button, #member-list label + label { border-top: 1px solid var(--line) }
+#picker-list:empty, #member-list:empty, #edit-places:empty { display: none }
+#edit-places { border-radius: 14px; background: var(--field) }
 
 [popover] { border: 0; border-radius: 8px; background: var(--raised); color: inherit }
 #album-options, #person-options { inset: calc(var(--bar) + var(--top)) 8px auto auto; padding: 4px }
@@ -307,9 +348,8 @@ dialog { border: 0; color: inherit }
 .visitor #expires { color: var(--quiet); font-size: 13px }
 .visitor #title { padding: 0 }
 button:disabled { opacity: .35; pointer-events: none }
-.sheet { max-height: calc(100dvh - 32px); overflow: auto }
-.sheet .check { display: flex; align-items: center; gap: 10px }
-.sheet .check input { width: 20px; min-height: 20px; accent-color: var(--text) }
+.sheet .check { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; font-weight: 400 }
+.sheet .check input { width: 22px; min-height: 22px; accent-color: var(--text) }
 #edit-date { width: 100%; appearance: none }
 #edit-places button { font-size: 14px }
 .settings { max-width: 560px; margin: 0 auto; padding: 8px 16px 32px }
@@ -319,7 +359,7 @@ button:disabled { opacity: .35; pointer-events: none }
 .settings li > span { flex: 1; min-width: 0; overflow-wrap: anywhere }
 .settings small { display: block; color: var(--quiet) }
 .settings .solid { margin-top: 14px }
-#codes a.solid { display: grid; place-items: center; min-height: 44px; border-radius: 6px }
+#codes a.solid { display: grid; place-items: center }
 #codes-qr { width: 180px; margin: auto; border-radius: 6px; image-rendering: pixelated }
 #codes-secret { overflow-wrap: anywhere; user-select: all; -webkit-user-select: all }
 #recovery-codes { padding: 12px; border-radius: 6px; background: var(--page); font-size: 16px; line-height: 1.7; text-align: center; user-select: all; -webkit-user-select: all }

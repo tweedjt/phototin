@@ -1,10 +1,10 @@
 import { addToAlbum, chooseMembers, createAlbum, pickAlbum, renameAlbum, showAlbums } from './albums.js'
-import { api, update } from './api.js'
+import { api, prepare, recall, remember, update } from './api.js'
 import { editAssets } from './editor.js'
 import { refreshStatus, showBackup } from './backup.js'
 import { $, el, notify } from './dom.js'
 import { leaveGrid, showGrid } from './grid.js'
-import { areaTitle, showMap } from './map.js'
+import { areaTitle, prepareMap, showMap } from './map.js'
 import { dayTitle, memoriesStrip } from './memories.js'
 import { haptic, isInApp, tellApp, watchPages } from './phone-app.js'
 import { showAddPhone, showAway, showInvite, showWelcome } from './phones.js'
@@ -110,10 +110,14 @@ async function render() {
 }
 
 async function showPhotos(grid) {
-  const [strip, invite] = await Promise.all([memoriesStrip(), recapInvite(), showGrid(grid.query, grid.empty)])
+  const showing = showGrid(grid.query, grid.empty)
+  const last = recall('above the photos')
+  if (last) $('page').prepend(...last)
+  const [strip, invite] = await Promise.all([memoriesStrip(), recapInvite(), showing])
   if (document.body.dataset.page !== 'photos') return
   if (!document.querySelector('.memories')) $('page').prepend(strip)
   if (!document.querySelector('.recap-invite')) $('page').prepend(invite)
+  remember('above the photos', [...document.querySelectorAll('.recap-invite, .memories')])
   if (!isInApp) document.querySelector('.empty')?.append(el('a', { className: 'solid', href: '#add-phone' }, 'Add a phone'))
 }
 
@@ -209,6 +213,13 @@ async function start() {
   const isTicket = ticketPages.includes(page)
   if (!await (isTicket ? openTicket(page, code) : loadSession())) return
   await Promise.all([navigate(), refreshStatus()])
+  setTimeout(() => prepareTabs().catch(() => {}), 1000) // opening the tab says what is wrong
+}
+
+// So that the first look at each tab is quick too.
+async function prepareTabs() {
+  await prepare('albums', 'suggestions', 'map')
+  await prepareMap()
 }
 
 $('files').onchange = addFiles
@@ -274,6 +285,11 @@ $('login').oncancel = event => event.preventDefault()
 $('search').addEventListener('input', () => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(applySearch, 250)
+})
+// How much of the page the keyboard covers, for the small windows at the bottom.
+visualViewport.addEventListener('resize', () => {
+  const covered = visualViewport.scale === 1 ? innerHeight - visualViewport.height : 0
+  document.documentElement.style.setProperty('--keyboard', `${Math.max(0, covered)}px`)
 })
 window.addEventListener('phone-progress', showArrivals)
 window.addEventListener('hashchange', navigate)

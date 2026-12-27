@@ -1,4 +1,4 @@
-import { api, isVideo, previewUrl } from './api.js'
+import { api, isVideo, previewUrl, recall, remember } from './api.js'
 import { $, el, icon } from './dom.js'
 
 const columnSteps = [2, 3, 4, 5, 7, 10, 14]
@@ -7,18 +7,30 @@ let months = []
 let query = ''
 
 export async function showGrid(nextQuery, emptyText) {
+  const last = recall(`grid ${nextQuery}`)
+  if (last && query !== nextQuery) put(last, emptyText)
   query = nextQuery
   const nextMonths = await api(`months?${nextQuery}`)
   if (query !== nextQuery) return
+  const counts = JSON.stringify(nextMonths)
+  if (last?.counts === counts) return
 
-  months = nextMonths
-  observer.disconnect()
   let before = 0
-  $('page').replaceChildren(...months.map(entry => {
+  const sections = nextMonths.map(entry => {
     const section = monthSection(entry, before)
     before += entry.count
     return section
-  }))
+  })
+  const grid = { counts, months: nextMonths, sections }
+  if (nextQuery === 'view=library') remember(`grid ${nextQuery}`, grid) // the others are opened less, and Hidden should not stay
+  put(grid, emptyText)
+}
+
+function put(grid, emptyText) {
+  months = grid.months
+  observer.disconnect()
+  $('page').replaceChildren(...grid.sections)
+  grid.sections.filter(({ isFilled }) => !isFilled).forEach(section => observer.observe(section))
   $('jump').replaceChildren(...months.map(({ month }) => new Option(monthName(month), month)))
   $('jump-label').hidden = months.length < 2
   if (!months.length) $('page').append(el('p', { className: 'empty' }, emptyText))
@@ -53,7 +65,6 @@ function monthSection(entry, before) {
   section.style.setProperty('--count', entry.count)
   section.style.setProperty('--before', before)
   section.entry = entry
-  observer.observe(section)
   return section
 }
 
@@ -64,6 +75,7 @@ function loadVisible(changes) {
 async function fill(section) {
   observer.unobserve(section)
   const assets = await loadMonth(section.entry)
+  section.isFilled = true
   section.querySelector('.cells').replaceChildren(...assets.map(cell))
 }
 

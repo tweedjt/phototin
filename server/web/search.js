@@ -1,4 +1,4 @@
-import { api } from './api.js'
+import { showQuickly } from './api.js'
 import { $, el } from './dom.js'
 
 export const searchText = () => $('search').value.trim()
@@ -7,8 +7,9 @@ export function setSearch(text) {
   if (searchText() !== text) $('search').value = text
 }
 
-export async function showSuggestions() {
-  const { places, cameras } = await api('suggestions')
+export const showSuggestions = () => showQuickly('suggestions', drawSuggestions)
+
+function drawSuggestions({ places, cameras }) {
   if (searchText() || !location.hash.startsWith('#search')) return
   $('page').replaceChildren(el('div', { className: 'suggestions' },
     ...group('Places', places),

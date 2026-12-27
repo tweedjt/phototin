@@ -1,4 +1,4 @@
-import { api, previewUrl } from './api.js'
+import { api, previewUrl, showQuickly } from './api.js'
 import { $, el, icon, notify, plural } from './dom.js'
 import { currentUser } from './session.js'
 
@@ -13,8 +13,9 @@ const collections = [
   ['trash', 'trash', 'Trash'],
 ]
 
-export async function showAlbums() {
-  const albums = await api('albums')
+export const showAlbums = () => showQuickly('albums', drawAlbums)
+
+function drawAlbums(albums) {
   if (location.hash !== '#albums') return
   $('page').replaceChildren(
     el('div', { className: 'albums' }, ...albums.map(card)),

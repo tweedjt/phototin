@@ -1,4 +1,4 @@
-import { api } from './api.js'
+import { api, recall, remember } from './api.js'
 import { $, el, plural } from './dom.js'
 import { canBuyPlans, canKeepKey, isAndroid, isInApp, phoneCard, tellApp, thisPhone } from './phone-app.js'
 import { currentPlan, isAdmin, isOnPhone } from './session.js'
@@ -8,7 +8,15 @@ const lowSpace = 10e9
 const daysOf = date => Math.floor((Date.now() - new Date(date)) / 86400000)
 
 export async function showBackup() {
+  const last = recall('status')
+  if (last) drawBackup(last)
   const status = await refreshStatus()
+  drawBackup(status)
+  if (status.returning) setTimeout(() => location.hash === '#backup' && showBackup(), 5000)
+  else if (status.unchecked) setTimeout(() => location.hash === '#backup' && showBackup(), 3000)
+}
+
+function drawBackup(status) {
   if (location.hash !== '#backup') return
   const [headline, advice] = summary(status)
   const isOpen = document.querySelector('.backup details')?.open
@@ -22,12 +30,11 @@ export async function showBackup() {
     status.problems.length ? problems(status) : '',
     isOnPhone() ? '' : details(status)))
   if (!isOnPhone()) document.querySelector('.backup details').open = isOpen
-  if (status.returning) setTimeout(() => location.hash === '#backup' && showBackup(), 5000)
-  else if (status.unchecked) setTimeout(() => location.hash === '#backup' && showBackup(), 3000)
 }
 
 export async function refreshStatus() {
   const status = await api('status')
+  remember('status', status)
   $('backup-tab').classList.toggle('attention', needsAttention(status))
   return status
 }

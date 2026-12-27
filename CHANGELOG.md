@@ -2,6 +2,15 @@
 
 What is new and what was fixed in the server. To update, run `docker compose pull && docker compose up -d`.
 
+## 0.11.2 · 2026-12-26 · Faster tabs, and a better look for sharing
+
+New:
+- Tabs open right away with what was there before, and update when something is new. On an iPhone away from home, the map went from half a second to less than a tenth.
+- Pages and lists are compressed on the way, and the browser keeps what did not change.
+- “Share a link” shows the photos you are sharing, and how long the link works is one tap.
+- A finished link can be sent right away, where the browser or phone allows that.
+- The other small windows, such as “Add to album” and “Edit date and place”, look the same. On a phone they come up from the bottom, and stay above the keyboard.
+
 ## 0.11.1 · 2026-12-26 · Fixes for the menu on a photo
 
 Fixed:

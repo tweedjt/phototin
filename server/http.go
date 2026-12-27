@@ -148,8 +148,8 @@ func NewHandler(library *Library, checker *Checker) http.Handler {
 	})
 	public.HandleFunc("GET /shared/{token}", api.shared)
 	public.HandleFunc("GET /shared/{token}/{id}/{size}", api.sharedFile)
-	public.Handle("/", http.FileServerFS(web))
-	return withHeaders(public)
+	public.Handle("/", withTag(web, http.FileServerFS(web)))
+	return withHeaders(compressed(public))
 }
 
 // noResumableUploads answers iOS, which asks before uploading photos in the background.

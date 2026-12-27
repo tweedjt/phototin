@@ -1,4 +1,4 @@
-import { api, previewUrl } from './api.js'
+import { previewUrl, showQuickly } from './api.js'
 import { $, el } from './dom.js'
 
 const tileSize = 64
@@ -21,16 +21,32 @@ let pins = []
 let view
 let title = ''
 let frame
+let drawn = '' // for which size and theme
 
 export const areaTitle = () => title || 'Map area'
 
 export async function showMap() {
-  [world, pins] = await Promise.all([world ?? loadWorld(), loadPins()])
-  if (location.hash !== '#map') return
-  $('page').replaceChildren(map)
-  view ??= fitPins()
-  draw()
+  await prepareMap()
+  await showQuickly('map', drawPins)
 }
+
+export async function prepareMap() {
+  world ??= await loadWorld()
+}
+
+let known
+function drawPins(found) {
+  if (found !== known) pins = found.map(toPin)
+  const isSame = found === known
+  known = found
+  if (location.hash !== '#map') return
+  if (!map.isConnected) $('page').replaceChildren(map)
+  const isFitted = Boolean(view)
+  view ??= fitPins()
+  if (!isSame || !isFitted || drawn !== look()) draw() // otherwise it is still there from the last time
+}
+
+const look = () => `${map.clientWidth} ${map.clientHeight} ${document.documentElement.dataset.theme}`
 
 // Positions are Web Mercator, with the whole world from 0 to 1.
 function project(longitude, latitude) {
@@ -55,12 +71,9 @@ function addShape(path, shape) {
   for (let i = 2; i < shape.length; i += 2) path.lineTo(...project(shape[i], shape[i + 1]))
 }
 
-async function loadPins() {
-  const found = await api('map')
-  return found.map(pin => {
-    const [x, y] = project(pin.longitude, pin.latitude)
-    return { ...pin, x, y }
-  })
+function toPin(pin) {
+  const [x, y] = project(pin.longitude, pin.latitude)
+  return { ...pin, x, y }
 }
 
 function fitPins() {
@@ -79,6 +92,7 @@ const max = values => values.reduce((a, b) => Math.max(a, b))
 
 function draw() {
   frame = null
+  drawn = look()
   const { clientWidth: width, clientHeight: height } = map
   view.scale = Math.max(Math.min(width, height) * 0.8, Math.min(maxScale, view.scale))
   view.x = Math.max(0, Math.min(1, view.x))
