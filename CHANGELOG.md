@@ -2,6 +2,12 @@
 
 What is new and what was fixed in the server. To update, run `docker compose pull && docker compose up -d`.
 
+## 0.12.1 · 2026-12-29 · Fits tablets
+
+Fixed:
+- The search field no longer covers the menu on tablets and computers. On a wide screen it has a row of its own.
+- On a tablet held upright, the menu is at the bottom, so that it doesn't touch the buttons at the top.
+
 ## 0.12.0 · 2026-12-26 · The trash clears itself
 
 New:
